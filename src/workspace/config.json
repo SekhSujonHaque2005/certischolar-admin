@@ -1,0 +1,5967 @@
+{
+  "role": "admin",
+  "title": "Institution workspace",
+  "description": "Manage scholarship cycles, institutional reviews, and governance across your tenant.",
+  "metrics": [
+    [
+      "getAnalyticsOverview",
+      "Applications",
+      "applicationsCount"
+    ],
+    [
+      "getAnalyticsOverview",
+      "Documents",
+      "documentsCount"
+    ],
+    [
+      "getAnalyticsOverview",
+      "Passports issued",
+      "passportsIssuedCount"
+    ],
+    [
+      "listSchemeChanges",
+      "Scheme proposals"
+    ]
+  ],
+  "queues": [
+    "schemes",
+    "applications",
+    "audit"
+  ],
+  "sections": [
+    {
+      "slug": "schemes",
+      "title": "Scholarship governance",
+      "lead": "Create institutional schemes and manage independent approvals and effective dates.",
+      "blocks": [
+        {
+          "id": "proposeSchemeChange",
+          "label": "Propose new scholarship"
+        },
+        {
+          "id": "listManagedSchemes",
+          "label": "Institutional scholarships",
+          "bind": {
+            "code": "code"
+          },
+          "children": [
+            {
+              "id": "getManagedScheme",
+              "label": "Scholarship details",
+              "children": [
+                {
+                  "id": "proposeSchemeChange",
+                  "label": "Propose scholarship update",
+                  "fill": {
+                    "scheme_code": "@code"
+                  },
+                  "prefill": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "listSchemeChanges",
+          "label": "Review queue",
+          "bind": {
+            "change_id": "id"
+          },
+          "children": [
+            {
+              "id": "getSchemeChange",
+              "label": "Review proposal",
+              "children": [
+                {
+                  "id": "transitionSchemeChange",
+                  "label": "Approve, reject, or publish",
+                  "confirm": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "cycles",
+      "title": "Academic cycles",
+      "lead": "Set and update the date ranges used by institutional schemes.",
+      "blocks": [
+        {
+          "id": "createAcademicCycle",
+          "label": "Add academic cycle"
+        },
+        {
+          "id": "listAcademicCycles",
+          "label": "Academic cycles",
+          "bind": {
+            "item_id": "id"
+          },
+          "children": [
+            {
+              "id": "getAcademicCycle",
+              "label": "Cycle details",
+              "children": [
+                {
+                  "id": "updateAcademicCycle",
+                  "label": "Update cycle",
+                  "prefill": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "applications",
+      "title": "Application operations",
+      "lead": "Assign staff, inspect eligibility, and manage awards and escalations.",
+      "blocks": [
+        {
+          "id": "listApplications",
+          "label": "Institutional applications",
+          "bind": {
+            "application_id": "id"
+          },
+          "children": [
+            {
+              "id": "getApplication",
+              "label": "Application record",
+              "children": [
+                {
+                  "id": "assignApplicationStaff",
+                  "label": "Assign institutional staff"
+                },
+                {
+                  "id": "listApplicationAudit",
+                  "label": "Case timeline"
+                },
+                {
+                  "id": "getApplicationDecisionContext",
+                  "label": "Decision context"
+                },
+                {
+                  "id": "getApplicationAppeal",
+                  "label": "Appeal record"
+                },
+                {
+                  "id": "resolveApplicationAppeal",
+                  "label": "Resolve appeal",
+                  "revision": "getApplication",
+                  "confirm": true
+                },
+                {
+                  "id": "readAwardOffer",
+                  "label": "Read award offer"
+                },
+                {
+                  "id": "changeAwardOffer",
+                  "label": "Issue award offer",
+                  "revision": "getApplication",
+                  "only": [
+                    "expires_on",
+                    "reason"
+                  ],
+                  "required": [
+                    "reason"
+                  ]
+                },
+                {
+                  "id": "listAwardRenewals",
+                  "label": "Renewal requests",
+                  "bind": {
+                    "renewal_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "reviewAwardRenewal",
+                      "label": "Review renewal",
+                      "revision": "getApplication"
+                    }
+                  ]
+                },
+                {
+                  "id": "listAwardMilestones",
+                  "label": "Award milestones"
+                },
+                {
+                  "id": "recordAwardMilestone",
+                  "label": "Record milestone",
+                  "revision": "getApplication"
+                },
+                {
+                  "id": "listApplicationReviewEscalations",
+                  "label": "Review escalations",
+                  "bind": {
+                    "escalation_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "resolveApplicationReviewEscalation",
+                      "label": "Resolve escalation",
+                      "revision": "getApplication"
+                    }
+                  ]
+                },
+                {
+                  "id": "getApplicationDocumentHistory",
+                  "label": "Documents",
+                  "bind": {
+                    "document_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "getDocument",
+                      "label": "Open document",
+                      "side": [
+                        {
+                          "id": "downloadDocument",
+                          "label": "Preview original",
+                          "preview": true
+                        }
+                      ],
+                      "children": [
+                        {
+                          "id": "downloadDocument",
+                          "label": "Download original"
+                        },
+                        {
+                          "id": "getDocumentVerificationReview",
+                          "label": "Authenticity evidence"
+                        },
+                        {
+                          "id": "requeueDocumentOcr",
+                          "label": "Run OCR again",
+                          "revision": "getApplication"
+                        },
+                        {
+                          "id": "listArchivedOcrRuns",
+                          "label": "OCR history",
+                          "bind": {
+                            "revision_id": "id"
+                          },
+                          "children": [
+                            {
+                              "id": "getArchivedOcrRun",
+                              "label": "Read OCR run"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "listDocumentSourceChecks",
+                          "label": "Official source checks",
+                          "bind": {
+                            "check_id": "id"
+                          },
+                          "children": [],
+                          "items": "checks"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "listInstitutionReviewEscalations",
+          "label": "Institution escalation queue"
+        }
+      ]
+    },
+    {
+      "slug": "appeals",
+      "title": "Appeals",
+      "lead": "Review statements, inspect decision history, and record appeal resolutions.",
+      "blocks": [
+        {
+          "id": "listApplicationAppeals",
+          "label": "Application appeals",
+          "bind": {
+            "application_id": "applicationId"
+          },
+          "children": [
+            {
+              "id": "getApplicationAppeal",
+              "label": "Read appeal",
+              "children": [
+                {
+                  "id": "resolveApplicationAppeal",
+                  "label": "Resolve appeal",
+                  "confirm": true
+                }
+              ]
+            },
+            {
+              "id": "getApplicationDecisionContext",
+              "label": "Decision context"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "staff",
+      "title": "Staff and departments",
+      "lead": "Manage institutional staff access, invitations, and departments.",
+      "blocks": [
+        {
+          "id": "listInstitutionStaff",
+          "label": "Staff directory",
+          "bind": {
+            "user_id": "id"
+          },
+          "children": [
+            {
+              "id": "getInstitutionStaff",
+              "label": "Staff details",
+              "children": [
+                {
+                  "id": "setInstitutionStaffAccess",
+                  "label": "Change access",
+                  "confirm": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "createStaffInvitation",
+          "label": "Invite staff member"
+        },
+        {
+          "id": "listStaffInvitations",
+          "label": "Staff invitations",
+          "bind": {
+            "invitation_id": "id"
+          },
+          "children": [
+            {
+              "id": "revokeStaffInvitation",
+              "label": "Revoke invitation",
+              "confirm": true,
+              "when": {
+                "status": "PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "id": "createInstitutionDepartment",
+          "label": "Create department"
+        },
+        {
+          "id": "listInstitutionDepartments",
+          "label": "Department directory",
+          "bind": {
+            "item_id": "id"
+          },
+          "children": [
+            {
+              "id": "getInstitutionDepartment",
+              "label": "Department details",
+              "children": [
+                {
+                  "id": "updateInstitutionDepartment",
+                  "label": "Update department",
+                  "prefill": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "policy",
+      "title": "Policy intelligence",
+      "lead": "Manage versioned eligibility policy, simulations, and published policy content.",
+      "blocks": [
+        {
+          "id": "listManagedSchemes",
+          "label": "Choose a scholarship",
+          "bind": {
+            "code": "code"
+          },
+          "children": [
+            {
+              "id": "createSchemePolicy",
+              "label": "Create policy draft"
+            },
+            {
+              "id": "listSchemePolicies",
+              "label": "Policy versions",
+              "bind": {
+                "policy_id": "id"
+              },
+              "children": [
+                {
+                  "id": "getSchemePolicy",
+                  "label": "Policy details",
+                  "children": [
+                    {
+                      "id": "transitionSchemePolicy",
+                      "label": "Record policy decision",
+                      "confirm": true
+                    },
+                    {
+                      "id": "createPolicySimulation",
+                      "label": "Run policy simulation"
+                    },
+                    {
+                      "id": "listPolicySimulations",
+                      "label": "Simulation history",
+                      "bind": {
+                        "simulation_id": "id"
+                      },
+                      "children": [
+                        {
+                          "id": "getPolicySimulation"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "getPolicyRanking",
+                      "label": "Ranking state"
+                    },
+                    {
+                      "id": "sealPolicyRanking",
+                      "label": "Seal ranking",
+                      "confirm": true
+                    },
+                    {
+                      "id": "listPolicyRankingEntries",
+                      "label": "Ranking entries"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "createPolicyCircular",
+          "label": "Create policy circular"
+        },
+        {
+          "id": "listPolicyCirculars",
+          "label": "Policy circulars",
+          "bind": {
+            "circular_id": "id"
+          },
+          "children": [
+            {
+              "id": "getPolicyCircular",
+              "label": "Open circular",
+              "children": [
+                {
+                  "id": "transitionPolicyCircular",
+                  "label": "Change circular status"
+                },
+                {
+                  "id": "suggestPolicyPredicates",
+                  "label": "Get cited draft suggestions"
+                },
+                {
+                  "id": "createCircularTranslation",
+                  "label": "Draft translation"
+                },
+                {
+                  "id": "listCircularTranslations",
+                  "label": "Translations",
+                  "bind": {
+                    "translation_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "getCircularTranslation",
+                      "children": [
+                        {
+                          "id": "replaceCircularTranslationDraft",
+                          "label": "Edit translation draft",
+                          "prefill": true
+                        },
+                        {
+                          "id": "approveCircularTranslation",
+                          "label": "Approve translation"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "verification",
+      "title": "Extraction profiles",
+      "lead": "Configure extraction rules, test examples, and publish approved profiles.",
+      "blocks": [
+        {
+          "id": "proposeDocumentProfile",
+          "label": "Propose extraction profile"
+        },
+        {
+          "id": "listDocumentProfiles",
+          "label": "Extraction profiles",
+          "bind": {
+            "profile_id": "id"
+          },
+          "children": [
+            {
+              "id": "getDocumentProfile",
+              "label": "Review extraction profile",
+              "children": [
+                {
+                  "id": "testDocumentProfile",
+                  "label": "Run profile validation"
+                },
+                {
+                  "id": "publishDocumentProfile",
+                  "label": "Publish profile",
+                  "confirm": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "sources",
+      "title": "Official sources",
+      "lead": "Maintain the source registry and review approved fixture snapshots.",
+      "blocks": [
+        {
+          "id": "createScholarshipSource",
+          "label": "Register source"
+        },
+        {
+          "id": "listScholarshipSources",
+          "label": "Registered sources",
+          "bind": {
+            "source_id": "id"
+          },
+          "children": [
+            {
+              "id": "getScholarshipSource",
+              "label": "Source details",
+              "children": [
+                {
+                  "id": "transitionScholarshipSource",
+                  "label": "Change source approval"
+                },
+                {
+                  "id": "importSourceFixture",
+                  "label": "Import approved sandbox fixture"
+                },
+                {
+                  "id": "listSourceSnapshots",
+                  "label": "Source snapshots",
+                  "bind": {
+                    "snapshot_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "getSourceSnapshot"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "moderation",
+      "title": "Marketplace moderation",
+      "lead": "Review agency authority, listing versions, and marketplace complaints.",
+      "blocks": [
+        {
+          "id": "listAgencies",
+          "label": "Agencies",
+          "bind": {
+            "agency_id": "id"
+          },
+          "children": [
+            {
+              "id": "getAgency",
+              "children": [
+                {
+                  "id": "listAgencyEvidence",
+                  "label": "Authority evidence",
+                  "bind": {
+                    "evidence_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "downloadAgencyEvidence",
+                      "label": "Download evidence"
+                    }
+                  ]
+                },
+                {
+                  "id": "transitionAgency",
+                  "label": "Record agency decision",
+                  "confirm": true
+                },
+                {
+                  "id": "listAgencyListings",
+                  "label": "Agency listings",
+                  "bind": {
+                    "opportunity_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "listOpportunityVersions",
+                      "label": "Listing versions",
+                      "bind": {
+                        "version_id": "versionId"
+                      },
+                      "children": [
+                        {
+                          "id": "getOpportunityVersion",
+                          "label": "Open listing version",
+                          "children": [
+                            {
+                              "id": "transitionOpportunity",
+                              "label": "Change review status"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "listModerationQueue",
+          "label": "Listing moderation queue",
+          "bind": {
+            "opportunity_id": "id",
+            "version_id": "versionId"
+          },
+          "children": [
+            {
+              "id": "getOpportunityVersion",
+              "children": [
+                {
+                  "id": "transitionOpportunity",
+                  "label": "Record moderation decision",
+                  "confirm": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "listOpportunityComplaints",
+          "label": "Complaints",
+          "bind": {
+            "complaint_id": "id"
+          },
+          "children": [
+            {
+              "id": "getOpportunityComplaint",
+              "children": [
+                {
+                  "id": "reviewOpportunityComplaint",
+                  "label": "Review complaint"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "partners",
+      "title": "Partner sandbox",
+      "lead": "Manage authorized sandbox clients, key lifecycles, and webhook subscriptions.",
+      "blocks": [
+        {
+          "id": "proposePartnerClient",
+          "label": "Propose partner client"
+        },
+        {
+          "id": "listPartnerClients",
+          "label": "Partner clients",
+          "bind": {
+            "partner_id": "id"
+          },
+          "children": [
+            {
+              "id": "getPartnerClient",
+              "label": "Partner details",
+              "children": [
+                {
+                  "id": "transitionPartnerClient",
+                  "label": "Record authorization decision"
+                },
+                {
+                  "id": "createPartnerKey",
+                  "label": "Generate scoped key",
+                  "confirm": true
+                },
+                {
+                  "id": "listPartnerKeys",
+                  "label": "Partner keys",
+                  "bind": {
+                    "key_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "revokePartnerKey",
+                      "confirm": true
+                    }
+                  ]
+                },
+                {
+                  "id": "createPartnerWebhookSubscription",
+                  "label": "Add webhook subscription"
+                },
+                {
+                  "id": "listPartnerWebhookSubscriptions",
+                  "label": "Webhook subscriptions",
+                  "bind": {
+                    "subscription_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "revokePartnerWebhookSubscription",
+                      "confirm": true
+                    }
+                  ]
+                },
+                {
+                  "id": "listPartnerWebhookDeliveries",
+                  "label": "Webhook delivery log"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "audit",
+      "title": "Audit and reporting",
+      "lead": "Review institutional events, report on application funnels, and export permitted data.",
+      "blocks": [
+        {
+          "id": "listInstitutionAuditEvents",
+          "label": "Institutional audit events"
+        },
+        {
+          "id": "exportInstitutionAudit",
+          "label": "Download audit CSV"
+        },
+        {
+          "id": "institutionSchemeFunnel",
+          "label": "Scholarship funnel"
+        },
+        {
+          "id": "exportSchemeFunnel",
+          "label": "Download funnel CSV"
+        }
+      ]
+    },
+    {
+      "slug": "support",
+      "title": "Support and privacy",
+      "lead": "Follow support requests and manage retention holds.",
+      "blocks": [
+        {
+          "id": "listSupportCases",
+          "label": "Institution support queue",
+          "bind": {
+            "case_id": "id"
+          },
+          "children": [
+            {
+              "id": "getSupportCase",
+              "children": [
+                {
+                  "id": "transitionSupportCase",
+                  "label": "Respond to request"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "createLegalHold",
+          "label": "Create retention hold",
+          "confirm": true
+        },
+        {
+          "id": "listLegalHolds",
+          "label": "Retention holds",
+          "bind": {
+            "hold_id": "id"
+          },
+          "children": [
+            {
+              "id": "releaseLegalHold",
+              "label": "Release hold",
+              "revision": "row",
+              "confirm": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "settings",
+      "title": "Institution settings",
+      "lead": "Manage institutional details and notification template approvals.",
+      "blocks": [
+        {
+          "id": "getInstitution",
+          "label": "Institution details",
+          "children": [
+            {
+              "id": "renameInstitution",
+              "label": "Rename institution",
+              "prefill": true
+            }
+          ]
+        },
+        {
+          "id": "proposeNotificationTemplate",
+          "label": "Propose notification template"
+        },
+        {
+          "id": "listNotificationTemplateVersions",
+          "label": "Notification templates",
+          "bind": {
+            "template_id": "id"
+          },
+          "children": [
+            {
+              "id": "readNotificationTemplateVersion",
+              "children": [
+                {
+                  "id": "approveNotificationTemplateVersion",
+                  "label": "Review template"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "operations",
+      "title": "Service health",
+      "lead": "Check whether Core is running and ready to accept requests.",
+      "blocks": [
+        {
+          "id": "coreLiveness",
+          "label": "Core liveness"
+        },
+        {
+          "id": "coreReadiness",
+          "label": "Core readiness"
+        }
+      ]
+    },
+    {
+      "slug": "inbox",
+      "title": "Notifications",
+      "lead": "Read updates and requests from CertiScholar.",
+      "blocks": [
+        {
+          "id": "listInbox",
+          "label": "Inbox",
+          "bind": {
+            "notification_id": "id"
+          },
+          "children": [
+            {
+              "id": "markInboxItemRead",
+              "label": "Mark as read",
+              "hide": {
+                "readAt": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "operations": {
+    "approveCircularTranslation": {
+      "path": "/api/v1/policy/circulars/{circular_id}/translations/{translation_id}/",
+      "method": "POST",
+      "label": "Approve a reviewed translation by a different reviewer",
+      "auth": true,
+      "params": [
+        {
+          "name": "circular_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "translation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OperatorReason"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "approveNotificationTemplateVersion": {
+      "path": "/api/v1/admin/notification-templates/{template_id}/transition/",
+      "method": "POST",
+      "label": "Independently publish or retire an approved version",
+      "auth": true,
+      "params": [
+        {
+          "name": "template_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/NotificationTemplateTransition"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "assignApplicationStaff": {
+      "path": "/api/v1/applications/{application_id}/assignment/",
+      "method": "PUT",
+      "label": "Assign same-institution staff as an administrator",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "type": "object",
+        "properties": {
+          "reviewer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "committee_member_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 2,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "reviewer_id",
+          "committee_member_ids"
+        ],
+        "additionalProperties": false
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "changeAwardOffer": {
+      "path": "/api/v1/applications/{application_id}/award/offer/",
+      "method": "POST",
+      "label": "Record a recipient response or set an authorised offer deadline",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AwardOfferInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "coreLiveness": {
+      "path": "/healthz",
+      "method": "GET",
+      "label": "Report process liveness",
+      "auth": false,
+      "params": [],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "coreReadiness": {
+      "path": "/readyz",
+      "method": "GET",
+      "label": "Check database readiness",
+      "auth": false,
+      "params": [],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "createAcademicCycle": {
+      "path": "/api/v1/admin/academic-cycles/",
+      "method": "POST",
+      "label": "Register an institutional academic cycle",
+      "auth": true,
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AcademicCycleInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createCircularTranslation": {
+      "path": "/api/v1/policy/circulars/{circular_id}/translations/",
+      "method": "POST",
+      "label": "Submit a translation draft for the selected circular version",
+      "auth": true,
+      "params": [
+        {
+          "name": "circular_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/CircularTranslationInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createInstitutionDepartment": {
+      "path": "/api/v1/admin/departments/",
+      "method": "POST",
+      "label": "Register a node in the academic hierarchy",
+      "auth": true,
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/DepartmentInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createLegalHold": {
+      "path": "/api/v1/admin/legal-holds/",
+      "method": "POST",
+      "label": "Record a legal hold for a student in this institution",
+      "auth": true,
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/InstitutionLegalHoldInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createPartnerKey": {
+      "path": "/api/v1/partners/clients/{partner_id}/keys/",
+      "method": "POST",
+      "label": "Issue a sandbox key whose secret is returned once",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PartnerKeyInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createPartnerWebhookSubscription": {
+      "path": "/api/v1/partners/clients/{partner_id}/webhook-subscriptions/",
+      "method": "POST",
+      "label": "Create a synthetic event subscription and return its secret once",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/SandboxSubscriptionInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createPolicyCircular": {
+      "path": "/api/v1/policy/circulars/",
+      "method": "POST",
+      "label": "Register a draft circular with page and paragraph provenance",
+      "auth": true,
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PolicyCircularInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createPolicySimulation": {
+      "path": "/api/v1/schemes/{code}/policies/{policy_id}/simulations/",
+      "method": "POST",
+      "label": "Test a draft with synthetic fixtures and compare against the active policy",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "policy_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PolicySimulationRequest"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createSchemePolicy": {
+      "path": "/api/v1/schemes/{code}/policies/",
+      "method": "POST",
+      "label": "Create an immutable draft version",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/SchemePolicyDraft"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createScholarshipSource": {
+      "path": "/api/v1/sources/",
+      "method": "POST",
+      "label": "Propose a source and record its terms reference",
+      "auth": true,
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/ScholarshipSourceInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "createStaffInvitation": {
+      "path": "/api/v1/admin/staff-invitations/",
+      "method": "POST",
+      "label": "Invite a reviewer or committee member",
+      "auth": true,
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/StaffInvitationRequest"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "downloadAgencyEvidence": {
+      "path": "/api/v1/agencies/{agency_id}/evidence/{evidence_id}/content/",
+      "method": "GET",
+      "label": "Download a checked private authority attachment",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "evidence_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": true
+    },
+    "downloadDocument": {
+      "path": "/api/v1/documents/{document_id}/content/",
+      "method": "GET",
+      "label": "Download an audited private attachment",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": true
+    },
+    "exportInstitutionAudit": {
+      "path": "/api/v1/admin/audit-events/export/",
+      "method": "GET",
+      "label": "Export scoped operational audit metadata",
+      "auth": true,
+      "params": [
+        {
+          "name": "from",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": true
+    },
+    "exportSchemeFunnel": {
+      "path": "/api/v1/admin/reports/funnel/export/",
+      "method": "GET",
+      "label": "Export scoped aggregate scheme and application counts",
+      "auth": true,
+      "params": [
+        {
+          "name": "scheme_code",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "cycle",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": true
+    },
+    "getAcademicCycle": {
+      "path": "/api/v1/admin/academic-cycles/{item_id}/",
+      "method": "GET",
+      "label": "Read an institutional academic cycle",
+      "auth": true,
+      "params": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getAgency": {
+      "path": "/api/v1/agencies/{agency_id}/",
+      "method": "GET",
+      "label": "Read a scoped agency profile",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getAnalyticsOverview": {
+      "path": "/api/v1/analytics/overview/",
+      "method": "GET",
+      "label": "Report operational aggregates within the actor's scope",
+      "auth": true,
+      "params": [],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getApplication": {
+      "path": "/api/v1/applications/{application_id}/",
+      "method": "GET",
+      "label": "Read an accessible application and recent evaluations",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getApplicationAppeal": {
+      "path": "/api/v1/applications/{application_id}/appeal/",
+      "method": "GET",
+      "label": "Read an appeal in the applicant or administrator scope",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getApplicationDecisionContext": {
+      "path": "/api/v1/applications/{application_id}/decision-context/",
+      "method": "GET",
+      "label": "Read separate eligibility, merit, allocation and committee stages",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getApplicationDocumentHistory": {
+      "path": "/api/v1/applications/{application_id}/documents/",
+      "method": "GET",
+      "label": "List accessible versions and mark current uploads",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getArchivedOcrRun": {
+      "path": "/api/v1/documents/{document_id}/ocr-runs/{revision_id}/",
+      "method": "GET",
+      "label": "Inspect original results, classification and profile for an archived OCR run",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "revision_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getCircularTranslation": {
+      "path": "/api/v1/policy/circulars/{circular_id}/translations/{translation_id}/",
+      "method": "GET",
+      "label": "Read a translation and its approval metadata",
+      "auth": true,
+      "params": [
+        {
+          "name": "circular_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "translation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getDocument": {
+      "path": "/api/v1/documents/{document_id}/",
+      "method": "GET",
+      "label": "Read status and fields for an accessible document",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getDocumentProfile": {
+      "path": "/api/v1/admin/document-profiles/{profile_id}/",
+      "method": "GET",
+      "label": "Read a profile version and recorded fixture results",
+      "auth": true,
+      "params": [
+        {
+          "name": "profile_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getDocumentVerificationReview": {
+      "path": "/api/v1/documents/{document_id}/verification/",
+      "method": "GET",
+      "label": "Read the latest manual inspection of a document version",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getInstitution": {
+      "path": "/api/v1/admin/institution/",
+      "method": "GET",
+      "label": "Read current institution",
+      "auth": true,
+      "params": [],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getInstitutionDepartment": {
+      "path": "/api/v1/admin/departments/{item_id}/",
+      "method": "GET",
+      "label": "Read an institution hierarchy node",
+      "auth": true,
+      "params": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getInstitutionStaff": {
+      "path": "/api/v1/admin/staff/{user_id}/",
+      "method": "GET",
+      "label": "Read tenant staff member",
+      "auth": true,
+      "params": [
+        {
+          "name": "user_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getManagedScheme": {
+      "path": "/api/v1/admin/schemes/{code}/",
+      "method": "GET",
+      "label": "Read managed scheme and current ETag",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getOpportunityComplaint": {
+      "path": "/api/v1/marketplace/moderation/complaints/{complaint_id}/",
+      "method": "GET",
+      "label": "Read a scoped moderation case",
+      "auth": true,
+      "params": [
+        {
+          "name": "complaint_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getOpportunityVersion": {
+      "path": "/api/v1/agencies/listings/{opportunity_id}/versions/{version_id}/",
+      "method": "GET",
+      "label": "Read a scoped listing version",
+      "auth": true,
+      "params": [
+        {
+          "name": "opportunity_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "version_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getPartnerClient": {
+      "path": "/api/v1/partners/clients/{partner_id}/",
+      "method": "GET",
+      "label": "Read an institutional sandbox partner agreement",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getPolicyCircular": {
+      "path": "/api/v1/policy/circulars/{circular_id}/",
+      "method": "GET",
+      "label": "Read an exact version of a circular",
+      "auth": true,
+      "params": [
+        {
+          "name": "circular_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getPolicyRanking": {
+      "path": "/api/v1/schemes/{code}/policies/{policy_id}/ranking/",
+      "method": "GET",
+      "label": "Read a sealed merit and allocation report",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "policy_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getPolicySimulation": {
+      "path": "/api/v1/schemes/{code}/policies/{policy_id}/simulations/{simulation_id}/",
+      "method": "GET",
+      "label": "Read a synthetic simulation and its per-case trace",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "policy_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "simulation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getSchemeChange": {
+      "path": "/api/v1/admin/scheme-changes/{change_id}/",
+      "method": "GET",
+      "label": "Read a tenant scheme proposal",
+      "auth": true,
+      "params": [
+        {
+          "name": "change_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getSchemePolicy": {
+      "path": "/api/v1/schemes/{code}/policies/{policy_id}/",
+      "method": "GET",
+      "label": "Read a tenant policy version",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "policy_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getScholarshipSource": {
+      "path": "/api/v1/sources/{source_id}/",
+      "method": "GET",
+      "label": "Read scoped source approval and expiry",
+      "auth": true,
+      "params": [
+        {
+          "name": "source_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getSourceSnapshot": {
+      "path": "/api/v1/sources/{source_id}/snapshots/{snapshot_id}/",
+      "method": "GET",
+      "label": "Read a normalized synthetic snapshot",
+      "auth": true,
+      "params": [
+        {
+          "name": "source_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "snapshot_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getSupportCase": {
+      "path": "/api/v1/support/cases/{case_id}/",
+      "method": "GET",
+      "label": "Read an owned or authorised support case",
+      "auth": true,
+      "params": [
+        {
+          "name": "case_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "importSourceFixture": {
+      "path": "/api/v1/sources/{source_id}/snapshots/",
+      "method": "POST",
+      "label": "Normalize a synthetic snapshot and record added, changed and removed provider IDs",
+      "auth": true,
+      "params": [
+        {
+          "name": "source_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/SourceFixtureInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "institutionSchemeFunnel": {
+      "path": "/api/v1/admin/reports/funnel/",
+      "method": "GET",
+      "label": "Read tenant scheme and application counts by status",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "scheme_code",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "cycle",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAcademicCycles": {
+      "path": "/api/v1/admin/academic-cycles/",
+      "method": "GET",
+      "label": "List institutional academic cycles",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAgencies": {
+      "path": "/api/v1/agencies/",
+      "method": "GET",
+      "label": "List accessible agency records",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAgencyEvidence": {
+      "path": "/api/v1/agencies/{agency_id}/evidence/",
+      "method": "GET",
+      "label": "List private document metadata for authority evidence",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAgencyListings": {
+      "path": "/api/v1/agencies/{agency_id}/listings/",
+      "method": "GET",
+      "label": "List the latest listing proposals",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listApplicationAppeals": {
+      "path": "/api/v1/committee/appeals/",
+      "method": "GET",
+      "label": "List institutional appeals for an authorized appeal officer",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "schema": {
+            "enum": [
+              "OPEN",
+              "UPHELD",
+              "REOPENED"
+            ],
+            "default": "OPEN"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listApplicationAudit": {
+      "path": "/api/v1/applications/{application_id}/audit/",
+      "method": "GET",
+      "label": "Read institution-scoped workflow events as an administrator",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listApplicationReviewEscalations": {
+      "path": "/api/v1/applications/{application_id}/review-escalations/",
+      "method": "GET",
+      "label": "Read scoped human review escalations",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listApplications": {
+      "path": "/api/v1/applications/",
+      "method": "GET",
+      "label": "List owned, assigned, or institution-scoped applications",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "DOCUMENTS_PENDING",
+              "PROCESSING",
+              "UNDER_REVIEW",
+              "NEEDS_REUPLOAD",
+              "ELIGIBILITY_PENDING",
+              "COMMITTEE_REVIEW",
+              "FINAL_AWARDED",
+              "FINAL_NOT_AWARDED",
+              "DEFERRED",
+              "WITHDRAWN"
+            ]
+          },
+          "description": "Filter by application state"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listArchivedOcrRuns": {
+      "path": "/api/v1/documents/{document_id}/ocr-runs/",
+      "method": "GET",
+      "label": "List previous OCR runs for authorized staff",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAwardMilestones": {
+      "path": "/api/v1/applications/{application_id}/award/milestones/",
+      "method": "GET",
+      "label": "Read recorded benefit milestones without transfer references",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listAwardRenewals": {
+      "path": "/api/v1/applications/{application_id}/award/renewals/",
+      "method": "GET",
+      "label": "List renewal requests for an accessible award",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listCircularTranslations": {
+      "path": "/api/v1/policy/circulars/{circular_id}/translations/",
+      "method": "GET",
+      "label": "Read review status of translations of one exact circular version",
+      "auth": true,
+      "params": [
+        {
+          "name": "circular_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listDocumentProfiles": {
+      "path": "/api/v1/admin/document-profiles/",
+      "method": "GET",
+      "label": "List tenant extraction and grading profile versions",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listDocumentSourceChecks": {
+      "path": "/api/v1/documents/{document_id}/source-checks/",
+      "method": "GET",
+      "label": "Discover applicable official sources and read the latest twenty checks",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "jurisdiction",
+          "in": "query",
+          "description": "Filter source options by the certificate's issuing jurisdiction, such as bihar or tamil-nadu. National options remain available for their supported document types.",
+          "schema": {
+            "type": "string",
+            "maxLength": 32,
+            "pattern": "^[a-z]+(?:-[a-z]+)*$"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listInbox": {
+      "path": "/api/v1/notifications/inbox/",
+      "method": "GET",
+      "label": "List the student?s own notifications",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "unread",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ]
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listInstitutionAuditEvents": {
+      "path": "/api/v1/admin/audit-events/",
+      "method": "GET",
+      "label": "Read institutional operations audit events",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "kind",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listInstitutionDepartments": {
+      "path": "/api/v1/admin/departments/",
+      "method": "GET",
+      "label": "List departments and programmes",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listInstitutionReviewEscalations": {
+      "path": "/api/v1/admin/review-escalations/",
+      "method": "GET",
+      "label": "List open tenant escalations for the authorised resolution officer",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listInstitutionStaff": {
+      "path": "/api/v1/admin/staff/",
+      "method": "GET",
+      "label": "List tenant staff",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listLegalHolds": {
+      "path": "/api/v1/admin/legal-holds/",
+      "method": "GET",
+      "label": "List restricted tenant legal holds",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listManagedSchemes": {
+      "path": "/api/v1/admin/schemes/",
+      "method": "GET",
+      "label": "List institutional schemes with status",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listModerationQueue": {
+      "path": "/api/v1/marketplace/moderation/listings/",
+      "method": "GET",
+      "label": "List tenant listing proposals by status",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listNotificationTemplateVersions": {
+      "path": "/api/v1/admin/notification-templates/",
+      "method": "GET",
+      "label": "List versioned tenant notification templates",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listOpportunityComplaints": {
+      "path": "/api/v1/marketplace/complaints/",
+      "method": "GET",
+      "label": "List own complaints or the tenant moderation queue",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listOpportunityVersions": {
+      "path": "/api/v1/agencies/listings/{opportunity_id}/versions/",
+      "method": "GET",
+      "label": "Read scoped historical listing versions",
+      "auth": true,
+      "params": [
+        {
+          "name": "opportunity_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listPartnerClients": {
+      "path": "/api/v1/partners/clients/",
+      "method": "GET",
+      "label": "List institutional sandbox partner agreements",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listPartnerKeys": {
+      "path": "/api/v1/partners/clients/{partner_id}/keys/",
+      "method": "GET",
+      "label": "List scoped key metadata",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listPartnerWebhookDeliveries": {
+      "path": "/api/v1/partners/clients/{partner_id}/webhook-deliveries/",
+      "method": "GET",
+      "label": "List tenant-scoped sandbox delivery attempts and payload digests",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listPartnerWebhookSubscriptions": {
+      "path": "/api/v1/partners/clients/{partner_id}/webhook-subscriptions/",
+      "method": "GET",
+      "label": "List sandbox subscription metadata",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listPolicyCirculars": {
+      "path": "/api/v1/policy/circulars/",
+      "method": "GET",
+      "label": "List scoped versions of source evidence",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listPolicyRankingEntries": {
+      "path": "/api/v1/schemes/{code}/policies/{policy_id}/ranking/entries/",
+      "method": "GET",
+      "label": "List frozen eligibility, rank and allocation results",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "policy_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listPolicySimulations": {
+      "path": "/api/v1/schemes/{code}/policies/{policy_id}/simulations/",
+      "method": "GET",
+      "label": "List synthetic simulation reports",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "policy_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listSchemeChanges": {
+      "path": "/api/v1/admin/scheme-changes/",
+      "method": "GET",
+      "label": "List versioned scheme change proposals",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listSchemePolicies": {
+      "path": "/api/v1/schemes/{code}/policies/",
+      "method": "GET",
+      "label": "List tenant policy versions",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listScholarshipSources": {
+      "path": "/api/v1/sources/",
+      "method": "GET",
+      "label": "List sources for the current institution",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listSourceSnapshots": {
+      "path": "/api/v1/sources/{source_id}/snapshots/",
+      "method": "GET",
+      "label": "List immutable synthetic snapshot metadata",
+      "auth": true,
+      "params": [
+        {
+          "name": "source_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listStaffInvitations": {
+      "path": "/api/v1/admin/staff-invitations/",
+      "method": "GET",
+      "label": "List current institution invitations",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listSupportCases": {
+      "path": "/api/v1/support/cases/",
+      "method": "GET",
+      "label": "List own or authorised institutional support cases",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "markInboxItemRead": {
+      "path": "/api/v1/notifications/inbox/{notification_id}/read/",
+      "method": "POST",
+      "label": "Mark an owned notification as read",
+      "auth": true,
+      "params": [
+        {
+          "name": "notification_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "proposeDocumentProfile": {
+      "path": "/api/v1/admin/document-profiles/",
+      "method": "POST",
+      "label": "Draft extraction aliases or an explicit grading formula",
+      "auth": true,
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/DocumentProfileInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "proposeNotificationTemplate": {
+      "path": "/api/v1/admin/notification-templates/",
+      "method": "POST",
+      "label": "Create a tenant template using literal approved placeholders",
+      "auth": true,
+      "params": [],
+      "body": {
+        "$ref": "#/components/schemas/NotificationTemplateInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "proposePartnerClient": {
+      "path": "/api/v1/partners/clients/",
+      "method": "POST",
+      "label": "Propose a synthetic partner agreement",
+      "auth": true,
+      "params": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PartnerClientInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "proposeSchemeChange": {
+      "path": "/api/v1/admin/scheme-changes/",
+      "method": "POST",
+      "label": "Propose a scheme change for independent approval",
+      "auth": true,
+      "params": [
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "description": "When supplied, requires the exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/SchemeChangeInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "publishDocumentProfile": {
+      "path": "/api/v1/admin/document-profiles/{profile_id}/publish/",
+      "method": "POST",
+      "label": "Independently release a tested profile within the institution",
+      "auth": true,
+      "params": [
+        {
+          "name": "profile_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OperatorReason"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "readAwardOffer": {
+      "path": "/api/v1/applications/{application_id}/award/offer/",
+      "method": "GET",
+      "label": "Read award offer status and expiry",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "readNotificationTemplateVersion": {
+      "path": "/api/v1/admin/notification-templates/{template_id}/",
+      "method": "GET",
+      "label": "Read an exact notification template version",
+      "auth": true,
+      "params": [
+        {
+          "name": "template_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "recordAwardMilestone": {
+      "path": "/api/v1/applications/{application_id}/award/milestones/",
+      "method": "POST",
+      "label": "Append a benefit milestone in chronological order",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AwardMilestoneInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "releaseLegalHold": {
+      "path": "/api/v1/admin/legal-holds/{hold_id}/release/",
+      "method": "POST",
+      "label": "Release a hold with independent privacy officer approval",
+      "auth": true,
+      "params": [
+        {
+          "name": "hold_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OperatorReason"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "renameInstitution": {
+      "path": "/api/v1/admin/institution/",
+      "method": "PATCH",
+      "label": "Update institution name",
+      "auth": true,
+      "params": [
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/InstitutionUpdate"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "replaceCircularTranslationDraft": {
+      "path": "/api/v1/policy/circulars/{circular_id}/translations/{translation_id}/",
+      "method": "PUT",
+      "label": "Replace an unapproved translation draft",
+      "auth": true,
+      "params": [
+        {
+          "name": "circular_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "translation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/TranslationParagraphs"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "requeueDocumentOcr": {
+      "path": "/api/v1/documents/{document_id}/ocr-runs/",
+      "method": "POST",
+      "label": "Archive a terminal run and queue OCR on the original bytes",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OperatorReason"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "resolveApplicationAppeal": {
+      "path": "/api/v1/applications/{application_id}/appeal/resolution/",
+      "method": "POST",
+      "label": "Uphold a decision or assign a new independent panel",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AppealResolution"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "resolveApplicationReviewEscalation": {
+      "path": "/api/v1/applications/{application_id}/review-escalations/{escalation_id}/resolution/",
+      "method": "POST",
+      "label": "Record an independent escalation resolution",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "escalation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/ReviewEscalationResolution"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "reviewAwardRenewal": {
+      "path": "/api/v1/applications/{application_id}/award/renewals/{renewal_id}/review/",
+      "method": "POST",
+      "label": "Record an authorized renewal decision",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "renewal_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AwardRenewalDecision"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "reviewOpportunityComplaint": {
+      "path": "/api/v1/marketplace/moderation/complaints/{complaint_id}/",
+      "method": "PATCH",
+      "label": "Investigate or resolve a complaint",
+      "auth": true,
+      "params": [
+        {
+          "name": "complaint_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OpportunityComplaintReview"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "revokePartnerKey": {
+      "path": "/api/v1/partners/clients/{partner_id}/keys/{key_id}/",
+      "method": "DELETE",
+      "label": "Revoke a sandbox partner key",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "key_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OperatorReason"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "revokePartnerWebhookSubscription": {
+      "path": "/api/v1/partners/clients/{partner_id}/webhook-subscriptions/{subscription_id}/",
+      "method": "DELETE",
+      "label": "Revoke a sandbox subscription and scrub its signing key",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "subscription_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OperatorReason"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "revokeStaffInvitation": {
+      "path": "/api/v1/admin/staff-invitations/{invitation_id}/",
+      "method": "DELETE",
+      "label": "Revoke an unused invitation",
+      "auth": true,
+      "params": [
+        {
+          "name": "invitation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OperatorReason"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "sealPolicyRanking": {
+      "path": "/api/v1/schemes/{code}/policies/{policy_id}/ranking/",
+      "method": "POST",
+      "label": "Seal the reviewed cohort after the deadline",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "policy_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "setInstitutionStaffAccess": {
+      "path": "/api/v1/admin/staff/{user_id}/",
+      "method": "PATCH",
+      "label": "Change non-admin staff access and revoke old assertions",
+      "auth": true,
+      "params": [
+        {
+          "name": "user_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/InstitutionStaffAccess"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "suggestPolicyPredicates": {
+      "path": "/api/v1/policy/circulars/{circular_id}/draft-suggestions/",
+      "method": "GET",
+      "label": "Return review-only, cited rule suggestions",
+      "auth": true,
+      "params": [
+        {
+          "name": "circular_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "testDocumentProfile": {
+      "path": "/api/v1/admin/document-profiles/{profile_id}/test/",
+      "method": "POST",
+      "label": "Run deterministic fixtures against a single draft profile",
+      "auth": true,
+      "params": [
+        {
+          "name": "profile_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/DocumentProfileFixtures"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionAgency": {
+      "path": "/api/v1/agencies/{agency_id}/transition/",
+      "method": "POST",
+      "label": "Submit evidence, verify, reject, request changes or suspend authority",
+      "auth": true,
+      "params": [
+        {
+          "name": "agency_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AgencyDecision"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionOpportunity": {
+      "path": "/api/v1/agencies/listings/{opportunity_id}/versions/{version_id}/transition/",
+      "method": "POST",
+      "label": "Submit, withdraw, approve, publish or suspend a version",
+      "auth": true,
+      "params": [
+        {
+          "name": "opportunity_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "version_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/OpportunityTransition"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionPartnerClient": {
+      "path": "/api/v1/partners/clients/{partner_id}/transition/",
+      "method": "POST",
+      "label": "Independently approve or suspend a sandbox partner",
+      "auth": true,
+      "params": [
+        {
+          "name": "partner_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PartnerTransition"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionPolicyCircular": {
+      "path": "/api/v1/policy/circulars/{circular_id}/transition/",
+      "method": "POST",
+      "label": "Independently publish or withdraw a circular",
+      "auth": true,
+      "params": [
+        {
+          "name": "circular_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PolicyCircularTransition"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionSchemeChange": {
+      "path": "/api/v1/admin/scheme-changes/{change_id}/transition/",
+      "method": "POST",
+      "label": "Approve, reject or release the proposal on its effective date",
+      "auth": true,
+      "params": [
+        {
+          "name": "change_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/SchemeChangeTransition"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionSchemePolicy": {
+      "path": "/api/v1/schemes/{code}/policies/{policy_id}/transition/",
+      "method": "POST",
+      "label": "Independently approve or publish a tested policy",
+      "auth": true,
+      "params": [
+        {
+          "name": "code",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "policy_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/PolicyTransition"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionScholarshipSource": {
+      "path": "/api/v1/sources/{source_id}/transition/",
+      "method": "POST",
+      "label": "Independently approve or suspend a registered source",
+      "auth": true,
+      "params": [
+        {
+          "name": "source_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/SourceTransitionInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "transitionSupportCase": {
+      "path": "/api/v1/support/cases/{case_id}/",
+      "method": "PATCH",
+      "label": "Progress or schedule an authorised student support case",
+      "auth": true,
+      "params": [
+        {
+          "name": "case_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/StudentSupportTransition"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "updateAcademicCycle": {
+      "path": "/api/v1/admin/academic-cycles/{item_id}/",
+      "method": "PUT",
+      "label": "Replace an institutional academic cycle",
+      "auth": true,
+      "params": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/AcademicCycleInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "updateInstitutionDepartment": {
+      "path": "/api/v1/admin/departments/{item_id}/",
+      "method": "PUT",
+      "label": "Replace an institution hierarchy node",
+      "auth": true,
+      "params": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Exact ETag from the latest application response."
+        }
+      ],
+      "body": {
+        "$ref": "#/components/schemas/DepartmentInput"
+      },
+      "contentType": "application/json",
+      "binary": false
+    }
+  },
+  "schemas": {
+    "OperatorReason": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "NotificationTemplateTransition": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "PUBLISH",
+            "RETIRE"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "AwardOfferInput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "response": {
+              "enum": [
+                "ACCEPTED",
+                "DECLINED"
+              ]
+            }
+          },
+          "required": [
+            "response"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "expires_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "expires_on",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AcademicCycleInput": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "starts_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "ends_on": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "code",
+        "starts_on",
+        "ends_on"
+      ],
+      "additionalProperties": false
+    },
+    "CircularTranslationInput": {
+      "type": "object",
+      "properties": {
+        "locale": {
+          "enum": [
+            "en",
+            "hi",
+            "pa"
+          ]
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "locale",
+        "paragraphs"
+      ],
+      "additionalProperties": false
+    },
+    "DepartmentInput": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "parent_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "code",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "InstitutionLegalHoldInput": {
+      "type": "object",
+      "properties": {
+        "student_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "student_id",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "PartnerKeyInput": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "SandboxSubscriptionInput": {
+      "type": "object",
+      "properties": {
+        "event_types": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "referral.delivered",
+              "referral.acknowledged",
+              "referral.closed",
+              "consent.revoked"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "event_types"
+      ],
+      "additionalProperties": false
+    },
+    "PolicyCircularInput": {
+      "type": "object",
+      "properties": {
+        "scheme_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "source_locale": {
+          "enum": [
+            "en",
+            "hi",
+            "pa"
+          ]
+        },
+        "clauses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "paragraph": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              }
+            },
+            "required": [
+              "page",
+              "paragraph",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "scheme_code",
+        "title",
+        "reference",
+        "source_locale",
+        "clauses"
+      ],
+      "additionalProperties": false
+    },
+    "PolicySimulationRequest": {
+      "type": "object",
+      "required": [
+        "cases"
+      ],
+      "properties": {
+        "cases": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/components/schemas/PolicyFixture"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PolicyFixture": {
+      "type": "object",
+      "required": [
+        "inputs",
+        "expected"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "object",
+          "properties": {
+            "percentage": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PolicyScalar"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "annual_income": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PolicyScalar"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "category_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 64
+            }
+          },
+          "additionalProperties": false
+        },
+        "expected": {
+          "$ref": "#/components/schemas/PolicyOutcome"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PolicyScalar": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        {
+          "type": "string",
+          "maxLength": 64
+        }
+      ]
+    },
+    "PolicyOutcome": {
+      "enum": [
+        "ELIGIBLE",
+        "INELIGIBLE",
+        "REVIEW_REQUIRED"
+      ]
+    },
+    "SchemePolicyDraft": {
+      "type": "object",
+      "required": [
+        "source_reference",
+        "definition"
+      ],
+      "properties": {
+        "source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "definition": {
+          "$ref": "#/components/schemas/PolicyDefinition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PolicyDefinition": {
+      "type": "object",
+      "required": [
+        "eligibility",
+        "merit",
+        "tie_break",
+        "quota",
+        "quorum",
+        "appeal_days"
+      ],
+      "properties": {
+        "eligibility": {
+          "$ref": "#/components/schemas/PolicyRule"
+        },
+        "merit": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Weights must total 100.",
+          "properties": {
+            "percentage": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "annual_income": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
+        },
+        "income_scale": {
+          "description": "Positive whole income ceiling required when annual_income has weight.",
+          "$ref": "#/components/schemas/PolicyScalar"
+        },
+        "tie_break": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "percentage",
+              "annual_income",
+              "submitted_at"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "quota": {
+          "type": "object",
+          "required": [
+            "GENERAL"
+          ],
+          "maxProperties": 16,
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "quorum": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 20
+        },
+        "appeal_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 90
+        },
+        "unresolved": {
+          "enum": [
+            "HOLD",
+            "EXCLUDE"
+          ],
+          "default": "HOLD"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PolicyRule": {
+      "description": "Up to 40 groups and conditions, with at most four levels of nesting.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "all"
+          ],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/components/schemas/PolicyRule"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/components/schemas/PolicyRule"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "field",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "field": {
+              "enum": [
+                "percentage",
+                "annual_income",
+                "category_code"
+              ]
+            },
+            "op": {
+              "enum": [
+                "gte",
+                "lte",
+                "eq"
+              ]
+            },
+            "value": {
+              "$ref": "#/components/schemas/PolicyScalar"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ScholarshipSourceInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 500
+        },
+        "kind": {
+          "enum": [
+            "API",
+            "FEED",
+            "PUBLIC_PAGE"
+          ]
+        },
+        "terms_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "name",
+        "source_url",
+        "kind",
+        "terms_reference"
+      ],
+      "additionalProperties": false
+    },
+    "StaffInvitationRequest": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "role": {
+          "enum": [
+            "reviewer",
+            "committee"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "email",
+        "role",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "SourceFixtureInput": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "external_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "category": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "benefit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "deadline": {
+                "type": "string",
+                "format": "date"
+              },
+              "URL": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "external_id",
+              "title",
+              "category",
+              "location",
+              "benefit",
+              "deadline",
+              "URL"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "DocumentProfileInput": {
+      "type": "object",
+      "properties": {
+        "document_type": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "EXTRACTION",
+            "GRADING"
+          ]
+        },
+        "definition": {
+          "type": "object",
+          "description": "Literal aliases by extraction field, or an institution-approved grading basis and optional scale."
+        },
+        "source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "document_type",
+        "kind",
+        "definition",
+        "source_reference"
+      ],
+      "additionalProperties": false
+    },
+    "NotificationTemplateInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "enum": [
+            "application_submitted",
+            "needs_reupload",
+            "scholar_passport_issued",
+            "application_not_awarded",
+            "application_deferred",
+            "application_appeal_resolved",
+            "reviewer_assigned",
+            "committee_assigned",
+            "staff_invited",
+            "deadline_reminder"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "name",
+        "subject",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "PartnerClientInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "contract_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "schemeCode",
+              "academicCycle",
+              "awardBenefit",
+              "issuedAt"
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "contract_reference",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "SchemeChangeInput": {
+      "type": "object",
+      "properties": {
+        "scheme_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "effective_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "definition": {
+          "$ref": "#/components/schemas/SchemeChangeDefinition"
+        }
+      },
+      "required": [
+        "scheme_code",
+        "effective_on",
+        "definition"
+      ],
+      "additionalProperties": false
+    },
+    "SchemeChangeDefinition": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "education_level": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "benefit_summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "academic_cycle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "quota_seats": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "deadline": {
+          "type": "string",
+          "format": "date"
+        },
+        "is_active": {
+          "type": "boolean"
+        },
+        "publisher_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "trust_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "benefit_percentage": {
+          "$ref": "#/components/schemas/SchemeChangePercentage"
+        },
+        "min_percentage": {
+          "$ref": "#/components/schemas/SchemeChangePercentage"
+        },
+        "max_annual_income": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "requires_income_cert": {
+          "type": "boolean"
+        },
+        "requires_category_cert": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        }
+      },
+      "required": [
+        "title",
+        "publisher",
+        "category",
+        "education_level",
+        "location",
+        "benefit_summary",
+        "description",
+        "academic_cycle",
+        "quota_seats",
+        "deadline",
+        "is_active"
+      ],
+      "additionalProperties": false
+    },
+    "SchemeChangePercentage": {
+      "description": "Optional percentage from 0 to 100 with up to two decimal places. Responses use a decimal string or null.",
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:100(?:\\.0{1,2})?|[0-9]{1,2}(?:\\.[0-9]{1,2})?)$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "AwardMilestoneInput": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "SCHEDULED",
+            "RECORDED_DISBURSEMENT",
+            "RECONCILED"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "effective_on": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "effective_on"
+      ],
+      "additionalProperties": false
+    },
+    "InstitutionUpdate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "TranslationParagraphs": {
+      "type": "object",
+      "properties": {
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "paragraphs"
+      ],
+      "additionalProperties": false
+    },
+    "AppealResolution": {
+      "type": "object",
+      "required": [
+        "status",
+        "resolution"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "UPHELD",
+            "REOPENED"
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "committee_member_ids": {
+          "description": "Required for REOPENED.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReviewEscalationResolution": {
+      "type": "object",
+      "properties": {
+        "resolution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "resolution"
+      ],
+      "additionalProperties": false
+    },
+    "AwardRenewalDecision": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "OpportunityComplaintReview": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "INVESTIGATING",
+            "RESOLVED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "InstitutionStaffAccess": {
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "active",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "DocumentProfileFixtures": {
+      "type": "object",
+      "properties": {
+        "fixtures": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": [
+                  "object",
+                  "string"
+                ]
+              },
+              "expected": {
+                "type": [
+                  "object",
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "input",
+              "expected"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "fixtures"
+      ],
+      "additionalProperties": false
+    },
+    "AgencyDecision": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "SUBMIT",
+            "VERIFY",
+            "REJECT",
+            "REQUEST_CHANGES",
+            "SUSPEND"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "expires_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "organisation_verified": {
+          "type": "boolean"
+        },
+        "representative_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "OpportunityTransition": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "SUBMIT",
+            "WITHDRAW",
+            "APPROVE",
+            "REJECT",
+            "REQUEST_CHANGES",
+            "PUBLISH",
+            "SUSPEND"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "high_risk": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "PartnerTransition": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "APPROVE",
+            "SUSPEND"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "PolicyCircularTransition": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "PUBLISH",
+            "WITHDRAW"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "SchemeChangeTransition": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "APPROVE",
+            "REJECT",
+            "APPLY"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "PolicyTransition": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "APPROVE",
+            "PUBLISH"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Required for APPROVE."
+        }
+      },
+      "additionalProperties": false
+    },
+    "SourceTransitionInput": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "APPROVE",
+            "SUSPEND"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "expires_on": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "StudentSupportTransition": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "IN_PROGRESS",
+            "RESOLVED",
+            "DECLINED"
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "appointment_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "status",
+        "resolution"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
