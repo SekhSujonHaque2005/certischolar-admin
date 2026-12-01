@@ -446,9 +446,14 @@
   --cs-tint: #dbeafe;
   --gz-shell-bg: rgba(255, 255, 255, 0.56);
   --gz-card-bg: rgba(255, 255, 255, 0.88);
-  font-family: 'Outfit', 'Inter', sans-serif;
+  font-family: 'Lora', Georgia, serif;
   background: radial-gradient(circle at top right, #f4f8ff 0%, #e8effa 55%, #dde7f7 100%);
   grid-template-columns: 250px minmax(0, 1fr);
+}
+.cs-shell.cs-admin-navy :is(button, input, textarea, th, td, h1, h2, h3, h4, p, span, strong, a, label, dt, dd, li, small),
+.gz-dialog-content,
+.gz-drawer-content {
+  font-family: 'Lora', Georgia, serif;
 }
 .cs-shell.cs-admin-navy.is-collapsed {
   grid-template-columns: 85px minmax(0, 1fr);

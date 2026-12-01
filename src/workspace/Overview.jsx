@@ -27,20 +27,20 @@ export default function Overview({ runtime }) {
   const anomalyFlags = Array.isArray(data.anomalyFlags) ? data.anomalyFlags : []
 
   const stats = [
-    { label: 'Total Applications', value: data.applicationsCount ?? 0, change: token ? 'Live cycle total' : 'Sign in to load', icon: FileText, bg: '#eef2ff', color: '#4f46e5' },
-    { label: 'Pending KYC Review', value: data.pendingVerificationsCount ?? 0, change: 'Needs inspection', icon: ShieldAlert, bg: '#fef3c7', color: '#b45309' },
-    { label: 'Active Schemes', value: data.activeSchemesCount ?? 0, change: 'Policies live', icon: GraduationCap, bg: '#e0f2fe', color: '#0369a1' },
-    { label: 'Documents Logged', value: data.documentsCount ?? 0, change: 'OCR pipeline', icon: RefreshCw, bg: '#f0fdfa', color: '#0f766e' },
-    { label: 'Passports Issued', value: data.passportsIssuedCount ?? 0, change: 'Quorum sealed', icon: Award, bg: '#d1fae5', color: '#059669' },
-    { label: 'Registered Users', value: data.usersCount ?? 0, change: 'Tenant accounts', icon: Users, bg: '#f3e8ff', color: '#7c3aed' },
+    { label: 'Total Applications', value: data.applicationsCount ?? 0, change: token ? 'Current cycle total' : 'Sign in to load', icon: FileText, bg: '#eef2ff', color: '#4f46e5' },
+    { label: 'Pending Verifications', value: data.pendingVerificationsCount ?? 0, change: 'Needs review', icon: ShieldAlert, bg: '#fef3c7', color: '#b45309' },
+    { label: 'Active Schemes', value: data.activeSchemesCount ?? 0, change: 'Open scholarships', icon: GraduationCap, bg: '#e0f2fe', color: '#0369a1' },
+    { label: 'Documents Checked', value: data.documentsCount ?? 0, change: 'Uploaded files', icon: RefreshCw, bg: '#f0fdfa', color: '#0f766e' },
+    { label: 'Passports Issued', value: data.passportsIssuedCount ?? 0, change: 'Awards approved', icon: Award, bg: '#d1fae5', color: '#059669' },
+    { label: 'Registered Users', value: data.usersCount ?? 0, change: 'All portal accounts', icon: Users, bg: '#f3e8ff', color: '#7c3aed' },
   ]
 
   const workflow = [
     { label: 'Submitted', value: byStatus.SUBMITTED ?? 0, icon: FileText, color: '#2563eb', bg: '#dbeafe' },
-    { label: 'OCR Extracted', value: byStatus.OCR_DONE ?? 0, icon: RefreshCw, color: '#0d9488', bg: '#ccfbf1' },
+    { label: 'Documents Checked', value: byStatus.OCR_DONE ?? 0, icon: RefreshCw, color: '#0d9488', bg: '#ccfbf1' },
     { label: 'Officer Review', value: byStatus.UNDER_REVIEW ?? 0, icon: FileCheck2, color: '#d97706', bg: '#fef3c7' },
-    { label: 'Committee Quorum', value: byStatus.COMMITTEE_REVIEW ?? 0, icon: Users, color: '#7c3aed', bg: '#ede9fe' },
-    { label: 'Scholar Passports', value: byStatus.FINAL_AWARDED ?? 0, icon: CheckCircle2, color: '#059669', bg: '#d1fae5' },
+    { label: 'Committee Vote', value: byStatus.COMMITTEE_REVIEW ?? 0, icon: Users, color: '#7c3aed', bg: '#ede9fe' },
+    { label: 'Awards Issued', value: byStatus.FINAL_AWARDED ?? 0, icon: CheckCircle2, color: '#059669', bg: '#d1fae5' },
   ]
 
   return (
@@ -49,27 +49,27 @@ export default function Overview({ runtime }) {
       <section className="gz-hero-panel">
         <div className="gz-hero-copy">
           <span className="gz-eyebrow">
-            {live ? 'INSTITUTIONAL COMMAND · LIVE TELEMETRY' : 'INSTITUTIONAL COMMAND · SIGN IN REQUIRED'}
+            {live ? 'INSTITUTIONAL ADMIN · LIVE OVERVIEW' : 'INSTITUTIONAL ADMIN · SIGN IN REQUIRED'}
           </span>
-          <h1 className="gz-hero-title">Scholarship Governance &amp; KYC Command</h1>
+          <h1 className="gz-hero-title">Scholarship &amp; Verification Overview</h1>
           <p className="gz-hero-text">
-            Inspect student onboarding proofs, CSR partner mandates, multi-model OCR telemetry, and scheme policies in real time.
+            Review student verification documents, partner organization approvals, application checks, and active scholarship programs in one place.
           </p>
         </div>
         <div className="gz-hero-metrics">
           <div className="gz-hero-metric">
-            <span className="gz-hero-metric-lbl">Pending KYC</span>
+            <span className="gz-hero-metric-lbl">Pending Review</span>
             <strong>{data.pendingVerificationsCount ?? 0}</strong>
-            <span className="gz-hero-metric-hint">Slide-over drawer ready</span>
+            <span className="gz-hero-metric-hint">Ready for admin check</span>
           </div>
           <div className="gz-hero-metric">
-            <span className="gz-hero-metric-lbl">Awards Sealed</span>
+            <span className="gz-hero-metric-lbl">Awards Approved</span>
             <strong>{data.passportsIssuedCount ?? 0}</strong>
-            <span className="gz-hero-metric-hint">100% policy compliant</span>
+            <span className="gz-hero-metric-hint">Verified &amp; active</span>
           </div>
           <div className="gz-hero-actions">
             <a className="cs-button cs-primary cs-small" href="#/verifications">
-              Review KYC Queue <ArrowUpRight size={14} />
+              Open Verification Queue <ArrowUpRight size={14} />
             </a>
             <a className="cs-button cs-small" href="#/launch-scheme">
               Launch Scheme
@@ -102,7 +102,7 @@ export default function Overview({ runtime }) {
       {/* Glazzarto_Admin Horizontal Workflow Pipeline */}
       <section className="gz-glass-card">
         <div className="gz-glass-head">
-          <h2 className="gz-serif-title">Scholarship Verification Pipeline</h2>
+          <h2 className="gz-serif-title">Application Progress Across Stages</h2>
           <a href="#/applications" className="gz-view-all">Open queue <ArrowRight size={14} /></a>
         </div>
         <div className="gz-workflow-grid">
@@ -154,7 +154,7 @@ export default function Overview({ runtime }) {
 
         <section className="gz-glass-card">
           <div className="gz-glass-head">
-            <h2 className="gz-serif-title">ML Risk &amp; Alerts</h2>
+            <h2 className="gz-serif-title">Flagged Reviews &amp; Risk Summary</h2>
             <a href="#/verifications" className="gz-view-all">Inspect</a>
           </div>
           <div className="gz-list-col">
@@ -169,7 +169,7 @@ export default function Overview({ runtime }) {
               </div>
             )) : (
               <p className="cs-muted" style={{ margin: '6px 0' }}>
-                {token ? 'No elevated ML risk flags currently active.' : 'Sign in to view calibrated ML fraud risk distribution.'}
+                {token ? 'No elevated review flags currently active.' : 'Sign in to view flagged accounts and risk levels.'}
               </p>
             )}
             <div style={{ width: '100%', height: 115, marginTop: 6 }}>

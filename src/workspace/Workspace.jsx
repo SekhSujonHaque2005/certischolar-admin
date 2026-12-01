@@ -21,11 +21,11 @@ const SettingsPage = lazy(() => import('./ui/SettingsPage.jsx'))
 
 const NAV_GROUPS = [
   {
-    label: 'SCHOLARSHIPS & KYC',
+    label: 'SCHOLARSHIPS & VERIFICATION',
     items: [
-      { slug: 'verifications', title: 'KYC & Staff Queue', icon: ShieldCheck, lead: 'Inspect student, CSR agency, and staff onboarding files inside slide-over drawer.' },
-      { slug: 'launch-scheme', title: 'Launch Scheme', icon: GraduationCap, lead: 'Guided wizard with AI drafting and automatic SchemePolicy release.' },
-      { slug: 'schemes', title: 'Scheme Governance', icon: LayoutGrid, lead: 'Institutional schemes, change proposals, and dual-control approvals.' },
+      { slug: 'verifications', title: 'Verification Queue', icon: ShieldCheck, lead: 'Review and approve student, partner trust, and staff verification documents.' },
+      { slug: 'launch-scheme', title: 'Launch Scheme', icon: GraduationCap, lead: 'Guided scholarship creation with AI writing assistance and publishing.' },
+      { slug: 'schemes', title: 'Scheme Governance', icon: LayoutGrid, lead: 'Manage scholarship programs, updates, and two-step approvals.' },
     ],
   },
   {

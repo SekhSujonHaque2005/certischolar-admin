@@ -89,7 +89,7 @@ export default function SchemeLaunchWizard({ runtime }) {
             <div className="cs-notice cs-success">
               <CheckCircle2 size={18} />
               <div style={{ flex: 1 }}>
-                <strong>Scheme change proposed ({result.schemeCode})</strong>: Status is {result.status}. Complete approval & release inside Scheme Governance (auto-publishes default SchemePolicy).
+                <strong>Scheme change proposed ({result.schemeCode})</strong>: Status is {result.status}. Complete approval &amp; release inside Scheme Governance to publish it to students.
               </div>
               <a className="cs-button cs-small cs-primary" href="#/schemes">Open Scheme Governance</a>
             </div>

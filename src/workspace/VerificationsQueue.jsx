@@ -82,7 +82,7 @@ export default function VerificationsQueue({ runtime }) {
     try {
       const updated = await decideAdminVerification(token, selected.id, {
         action,
-        reason: decisionNote.trim() || 'Verified against institutional OCR record.',
+        reason: decisionNote.trim() || 'Verified against uploaded institutional document.',
         notes: decisionNote.trim(),
       })
       setSelected(updated)
@@ -102,7 +102,7 @@ export default function VerificationsQueue({ runtime }) {
     setStaffStatus(null)
     try {
       const created = await provisionStaff(token, staffForm)
-      setStaffStatus({ kind: 'success', text: `Provisioned ${created.role}: ${created.email}` })
+      setStaffStatus({ kind: 'success', text: `Created account for ${created.role}: ${created.email}` })
       setStaffForm({ email: '', fullName: '', role: 'reviewer', department: '', designation: '', preVerify: true })
       loadQueue()
     } catch (err) {
@@ -117,11 +117,11 @@ export default function VerificationsQueue({ runtime }) {
   return (
     <div className="cs-section" style={{ display: 'grid', gap: 18 }}>
       <DoubleBezelCard
-        title="Onboarding & KYC Verification Queue"
-        subtitle="Inspect uploaded student IDs, CSR trust deeds, and staff credentials before activating submissions"
+        title="Account & Document Verification Queue"
+        subtitle="Inspect uploaded student IDs, partner trust deeds, and staff credentials before activating accounts"
         action={
           <button type="button" className="cs-button cs-primary cs-small" onClick={() => setStaffOpen(true)}>
-            <UserPlus size={14} /> Provision Staff
+            <UserPlus size={14} /> Add Staff Member
           </button>
         }
       >
@@ -203,7 +203,7 @@ export default function VerificationsQueue({ runtime }) {
             </div>
           ) : (
             <p className="cs-muted">
-              {token ? 'No onboarding records match the active filter.' : 'Sign in with an Institutional Admin account to load KYC & Staff verification packets.'}
+              {token ? 'No verification records match the active filter.' : 'Sign in with an Institutional Admin account to load pending verification requests.'}
             </p>
           )}
         </div>
@@ -213,7 +213,7 @@ export default function VerificationsQueue({ runtime }) {
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         drawer
-        title={selected ? `${selected.fullName} (${selected.role})` : 'Loading inspection drawer...'}
+        title={selected ? `${selected.fullName} (${selected.role})` : 'Loading verification details...'}
         subtitle={selected?.email || ''}
       >
         {selected && (
@@ -236,11 +236,11 @@ export default function VerificationsQueue({ runtime }) {
             )}
 
             <div style={{ padding: 12, borderRadius: 12, background: 'var(--cs-bg)', border: '1px solid var(--cs-line)', display: 'grid', gap: 6 }}>
-              <strong style={{ fontSize: 13 }}>Multi-Model OCR & AI Consistency</strong>
+              <strong style={{ fontSize: 13 }}>Document Readout &amp; Consistency</strong>
               <span style={{ fontSize: 12.5 }}>
-                Engines: {(ocr.enginesUsed || ['None']).join(', ')} | Confidence: {Math.round((ocr.aggregateConfidence || 0) * 100)}%
+                Reading confidence: {Math.round((ocr.aggregateConfidence || 0) * 100)}%
               </span>
-              <span style={{ fontSize: 12.5 }}>{ocr?.aiVerification?.summary || 'No Vision AI notes.'}</span>
+              <span style={{ fontSize: 12.5 }}>{ocr?.aiVerification?.summary || 'Ready for manual review.'}</span>
               {Object.keys(extracted).length > 0 && (
                 <dl className="cs-record">
                   {Object.entries(extracted).map(([k, v]) => (
@@ -252,7 +252,7 @@ export default function VerificationsQueue({ runtime }) {
 
             {(ob.riskFactors || []).length > 0 && (
               <div style={{ display: 'grid', gap: 4 }}>
-                <strong style={{ fontSize: 13 }}>ML Risk Factors</strong>
+                <strong style={{ fontSize: 13 }}>Review Alerts</strong>
                 {ob.riskFactors.map((rf, i) => (
                   <span key={i} style={{ fontSize: 12.5, color: 'var(--cs-muted)' }}>- [{rf.impact}] {rf.label}</span>
                 ))}
@@ -298,8 +298,8 @@ export default function VerificationsQueue({ runtime }) {
       <RadixDialog
         open={staffOpen}
         onOpenChange={setStaffOpen}
-        title="Provision Reviewer or Committee Account"
-        subtitle="Create verified institutional staff record without open public registration"
+        title="Add Reviewer or Committee Member"
+        subtitle="Create a verified staff account directly without public sign-up"
       >
         <form onSubmit={handleProvision} style={{ display: 'grid', gap: 12 }}>
           <div className="cs-input">
