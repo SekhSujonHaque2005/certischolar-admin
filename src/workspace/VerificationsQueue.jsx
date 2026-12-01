@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import { CheckCircle2, FileSearch, RotateCcw, ShieldAlert, ShieldCheck, UserPlus, XCircle } from 'lucide-react'
 import {
-  decideAdminVerification, fetchAuthBlobUrl, getAdminVerification, listAdminVerifications, provisionStaff,
+  decideAdminVerification, fetchAuthDocument, getAdminVerification, listAdminVerifications, provisionStaff,
 } from './ui/accountApi.js'
 import AiDraftButton from './ui/AiDraftButton.jsx'
+import DocumentViewer from './ui/DocumentViewer.jsx'
 import { AriaListbox, DoubleBezelCard, RadixDialog, RadixTabs, RiskBadge } from './ui/RadixUI.jsx'
 
 export default function VerificationsQueue({ runtime }) {
@@ -17,7 +18,7 @@ export default function VerificationsQueue({ runtime }) {
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [selected, setSelected] = useState(null)
-  const [docUrl, setDocUrl] = useState('')
+  const [docAsset, setDocAsset] = useState(null)
   const [decisionNote, setDecisionNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [drawerStatus, setDrawerStatus] = useState(null)
@@ -51,15 +52,19 @@ export default function VerificationsQueue({ runtime }) {
     if (!token) return
     setDrawerOpen(true)
     setSelected(null)
-    setDocUrl('')
+    if (docAsset?.url) URL.revokeObjectURL(docAsset.url)
+    setDocAsset(null)
     setDecisionNote('')
     setDrawerStatus(null)
     try {
       const full = await getAdminVerification(token, userId)
       setSelected(full)
       if (full?.onboarding?.documentUrl) {
-        const blobUrl = await fetchAuthBlobUrl(token, full.onboarding.documentUrl)
-        setDocUrl(blobUrl)
+        const fetched = await fetchAuthDocument(token, full.onboarding.documentUrl, {
+          fileName: full.onboarding.fileName,
+          mimeType: full.onboarding.mimeType,
+        })
+        setDocAsset(fetched)
       }
     } catch (err) {
       setDrawerStatus({ kind: 'error', text: err.message })
@@ -218,14 +223,14 @@ export default function VerificationsQueue({ runtime }) {
               <RiskBadge score={ob.riskScore ?? 0} level={ob.riskLevel || 'LOW'} />
             </div>
 
-            {docUrl ? (
-              <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid var(--cs-line)', background: '#0f172a', minHeight: 240 }}>
-                {ob.mimeType === 'application/pdf' ? (
-                  <iframe title="Uploaded onboarding PDF" src={docUrl} style={{ width: '100%', height: 280, border: 0 }} />
-                ) : (
-                  <img src={docUrl} alt="Uploaded verification document" style={{ width: '100%', maxHeight: 280, objectFit: 'contain', display: 'block' }} />
-                )}
-              </div>
+            {docAsset ? (
+              <DocumentViewer
+                blob={docAsset.blob}
+                blobUrl={docAsset.url}
+                fileName={docAsset.fileName}
+                mimeType={docAsset.mimeType}
+                minHeight={260}
+              />
             ) : (
               <div className="cs-notice">No uploaded document file attached yet.</div>
             )}
