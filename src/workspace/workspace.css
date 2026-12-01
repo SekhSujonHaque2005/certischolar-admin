@@ -452,7 +452,9 @@
 }
 .cs-shell.cs-admin-navy :is(button, input, textarea, th, td, h1, h2, h3, h4, p, span, strong, a, label, dt, dd, li, small),
 .gz-dialog-content,
-.gz-drawer-content {
+.gz-drawer-content,
+.gz-listbox-menu,
+.gz-listbox-menu * {
   font-family: 'Lora', Georgia, serif;
 }
 .cs-shell.cs-admin-navy.is-collapsed {
