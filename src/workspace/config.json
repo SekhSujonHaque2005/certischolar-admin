@@ -755,24 +755,24 @@
     },
     {
       "slug": "audit",
-      "title": "Audit and reporting",
-      "lead": "Review institutional events, report on application funnels, and export permitted data.",
+      "title": "Activity log & reports",
+      "lead": "Review institutional activity logs, track scholarship application counts, and export CSV reports.",
       "blocks": [
         {
           "id": "listInstitutionAuditEvents",
-          "label": "Institutional audit events"
+          "label": "Activity audit log"
         },
         {
           "id": "exportInstitutionAudit",
-          "label": "Download audit CSV"
+          "label": "Download activity report (CSV)"
         },
         {
           "id": "institutionSchemeFunnel",
-          "label": "Scholarship funnel"
+          "label": "Scholarship application summary"
         },
         {
           "id": "exportSchemeFunnel",
-          "label": "Download funnel CSV"
+          "label": "Download summary report (CSV)"
         }
       ]
     },
@@ -1400,7 +1400,7 @@
     "exportInstitutionAudit": {
       "path": "/api/v1/admin/audit-events/export/",
       "method": "GET",
-      "label": "Export scoped operational audit metadata",
+      "label": "Choose a date range below to download activity records as a CSV spreadsheet.",
       "auth": true,
       "params": [
         {
@@ -1429,7 +1429,7 @@
     "exportSchemeFunnel": {
       "path": "/api/v1/admin/reports/funnel/export/",
       "method": "GET",
-      "label": "Export scoped aggregate scheme and application counts",
+      "label": "Optionally enter a scholarship code or academic cycle to download application counts as a CSV spreadsheet.",
       "auth": true,
       "params": [
         {
