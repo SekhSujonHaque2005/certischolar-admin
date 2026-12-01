@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { MotionConfig } from 'framer-motion'
 import {
-  ChevronLeft, ChevronRight, FileCheck2, GraduationCap, LayoutDashboard, LayoutGrid, ListChecks,
-  Search, Settings2, ShieldCheck, User, Users,
+  BellRing, Building2, CalendarRange, ChevronLeft, ChevronRight, Database, FileCheck2,
+  Gavel, GraduationCap, Inbox, KeyRound, LayoutDashboard, LayoutGrid, LifeBuoy, ListChecks,
+  Scale, Search, Settings2, ShieldAlert, ShieldCheck, SlidersHorizontal, User, Users,
 } from 'lucide-react'
 import BrandMark from './BrandMark.jsx'
 import config from './config.json'
@@ -15,6 +16,7 @@ import './workspace.css'
 const Overview = lazy(() => import('./Overview.jsx'))
 const VerificationsQueue = lazy(() => import('./VerificationsQueue.jsx'))
 const SchemeLaunchWizard = lazy(() => import('./SchemeLaunchWizard.jsx'))
+const UsersDirectory = lazy(() => import('./UsersDirectory.jsx'))
 const Section = lazy(() => import('./Section.jsx'))
 const ProfilePage = lazy(() => import('./ui/ProfilePage.jsx'))
 const SettingsPage = lazy(() => import('./ui/SettingsPage.jsx'))
@@ -24,16 +26,33 @@ const NAV_GROUPS = [
     label: 'SCHOLARSHIPS & VERIFICATION',
     items: [
       { slug: 'verifications', title: 'Verification Queue', icon: ShieldCheck, lead: 'Review and approve student, partner trust, and staff verification documents.' },
-      { slug: 'launch-scheme', title: 'Launch Scheme', icon: GraduationCap, lead: 'Guided scholarship creation with AI writing assistance and publishing.' },
-      { slug: 'schemes', title: 'Scheme Governance', icon: LayoutGrid, lead: 'Manage scholarship programs, updates, and two-step approvals.' },
+      { slug: 'launch-scheme', title: 'Launch Scheme', icon: GraduationCap, lead: 'Guided scholarship creation, editing, banner media, and document checklists.' },
+      { slug: 'schemes', title: 'Scheme Governance', icon: LayoutGrid, lead: 'Manage scholarship programs, updates, and dual-admin approvals.' },
+      { slug: 'cycles', title: 'Academic Cycles', icon: CalendarRange, lead: 'Manage active scholarship cycles and cutoff windows.' },
+      { slug: 'policy', title: 'Policy & Scoring', icon: Scale, lead: 'Configure eligibility rules, simulations, rankings, and circulars.' },
     ],
   },
   {
-    label: 'OPERATIONS & AUDIT',
+    label: 'USERS & PARTNERS',
     items: [
-      { slug: 'applications', title: 'Applications', icon: FileCheck2, lead: 'Review tenant applications, assignments, and escalations.' },
-      { slug: 'staff', title: 'Staff & Invites', icon: Users, lead: 'Provision reviewers, committee officers, and audit invitations.' },
-      { slug: 'audit', title: 'Audit & Funnel', icon: ListChecks, lead: 'Immutable ledger events and cohort reports.' },
+      { slug: 'users', title: 'Students & Users', icon: Users, lead: 'Full-control directory: provision, edit, verify, suspend, or reset any user.' },
+      { slug: 'staff', title: 'Staff & Invites', icon: KeyRound, lead: 'Provision reviewers, committee officers, and audit staff invitations.' },
+      { slug: 'partners', title: 'Partner Trusts', icon: Building2, lead: 'Verify external CSR agencies, domain trust, and grant authorities.' },
+      { slug: 'moderation', title: 'Listing Moderation', icon: ShieldAlert, lead: 'Inspect and approve external partner scholarship opportunities.' },
+      { slug: 'inbox', title: 'Dispatch & Alerts', icon: Inbox, lead: 'System inbox alerts and operational notifications.' },
+    ],
+  },
+  {
+    label: 'OPERATIONS & GOVERNANCE',
+    items: [
+      { slug: 'applications', title: 'Applications', icon: FileCheck2, lead: 'Review tenant applications, reviewer assignments, and escalations.' },
+      { slug: 'appeals', title: 'Appeals', icon: Gavel, lead: 'Adjudicate student reconsideration requests and committee escalations.' },
+      { slug: 'verification', title: 'Credential Checks', icon: BellRing, lead: 'Monitor OCR extraction profiles, source checks, and digital signatures.' },
+      { slug: 'sources', title: 'Document Sources', icon: Database, lead: 'Inspect external document verification providers and OCR test harnesses.' },
+      { slug: 'audit', title: 'Audit & Funnel', icon: ListChecks, lead: 'Immutable ledger events, cohort reports, and funnel exports.' },
+      { slug: 'support', title: 'Support & Holds', icon: LifeBuoy, lead: 'Handle student support cases, grievances, and DPDP legal holds.' },
+      { slug: 'operations', title: 'Operations & SLA', icon: SlidersHorizontal, lead: 'Platform readiness, background queues, and service operations.' },
+      { slug: 'institution', title: 'Institution Setup', icon: Building2, lead: 'Departments, schools, institutional configuration, and mail templates.' },
     ],
   },
   {
@@ -48,7 +67,7 @@ const NAV_GROUPS = [
 const allNav = [
   { slug: '', title: 'Dashboard', lead: config.description },
   ...NAV_GROUPS.flatMap(g => g.items),
-  ...config.sections.filter(s => !NAV_GROUPS.some(g => g.items.some(i => i.slug === s.slug))),
+  ...config.sections.filter(s => s.slug !== 'settings' && !NAV_GROUPS.some(g => g.items.some(i => i.slug === s.slug))),
 ]
 
 const subscribeRoute = cb => { window.addEventListener('hashchange', cb); return () => window.removeEventListener('hashchange', cb) }
@@ -80,9 +99,11 @@ export default function Workspace({ session, signOut }) {
     if (!route) return <Overview config={config} runtime={runtime} />
     if (route === 'verifications') return <VerificationsQueue runtime={runtime} />
     if (route === 'launch-scheme') return <SchemeLaunchWizard runtime={runtime} />
+    if (route === 'users') return <UsersDirectory runtime={runtime} />
     if (route === 'profile') return <ProfilePage config={config} runtime={runtime} />
     if (route === 'settings') return <SettingsPage config={config} runtime={runtime} signOut={signOut} displayPrefs={displayPrefs} onDisplayChange={setDisplayPrefs} />
-    const section = config.sections.find(s => s.slug === route)
+    const sectionSlug = route === 'institution' ? 'settings' : route
+    const section = config.sections.find(s => s.slug === sectionSlug)
     return section ? <Section section={section} runtime={runtime} /> : <Notice>Requested section unavailable.</Notice>
   }
 

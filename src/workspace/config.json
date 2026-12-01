@@ -901,6 +901,59 @@
     }
   ],
   "operations": {
+    "listManagedUsers": {
+      "path": "/api/v1/admin/users/",
+      "method": "GET",
+      "label": "List managed users",
+      "auth": true,
+      "params": [
+        { "name": "role", "in": "query", "schema": { "type": "string" } },
+        { "name": "status", "in": "query", "schema": { "type": "string" } },
+        { "name": "search", "in": "query", "schema": { "type": "string" } }
+      ]
+    },
+    "createManagedUser": {
+      "path": "/api/v1/admin/users/",
+      "method": "POST",
+      "label": "Create managed user",
+      "auth": true,
+      "params": []
+    },
+    "getManagedUser": {
+      "path": "/api/v1/admin/users/{user_id}/",
+      "method": "GET",
+      "label": "Get managed user",
+      "auth": true,
+      "params": [{ "name": "user_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }]
+    },
+    "updateManagedUser": {
+      "path": "/api/v1/admin/users/{user_id}/",
+      "method": "PATCH",
+      "label": "Update managed user",
+      "auth": true,
+      "params": [
+        { "name": "user_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+      ]
+    },
+    "resetManagedUserPassword": {
+      "path": "/api/v1/admin/users/{user_id}/password/",
+      "method": "POST",
+      "label": "Reset managed user password",
+      "auth": true,
+      "params": [
+        { "name": "user_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+        { "name": "If-Match", "in": "header", "required": true, "schema": { "type": "string" } }
+      ]
+    },
+    "uploadSchemeBanner": {
+      "path": "/api/v1/schemes/media/",
+      "method": "POST",
+      "label": "Upload scheme banner image",
+      "auth": true,
+      "contentType": "multipart/form-data",
+      "params": []
+    },
     "approveCircularTranslation": {
       "path": "/api/v1/policy/circulars/{circular_id}/translations/{translation_id}/",
       "method": "POST",
@@ -5527,6 +5580,47 @@
             "minLength": 1,
             "maxLength": 40
           }
+        },
+        "disbursement_schedule": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "is_renewable": {
+          "type": "boolean"
+        },
+        "image_url": {
+          "type": ["string", "null"],
+          "maxLength": 500
+        },
+        "contact_email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "selection_stages": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" }
+        },
+        "target_audience": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" }
+        },
+        "min_documents_required": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "required_documents": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "type": "object", "additionalProperties": true }
+        },
+        "custom_steps": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "object", "additionalProperties": true }
         }
       },
       "required": [

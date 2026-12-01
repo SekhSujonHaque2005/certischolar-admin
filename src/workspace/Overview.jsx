@@ -75,6 +75,9 @@ export default function Overview({ runtime }) {
             <a className="cs-button cs-small" href="#/launch-scheme">
               Launch Scheme
             </a>
+            <a className="cs-button cs-small" href="#/users">
+              Manage Students &amp; Users
+            </a>
           </div>
         </div>
       </section>
