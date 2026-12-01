@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { Area, AreaChart, Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { getAnalyticsOverview } from './ui/accountApi.js'
+import EmptyScenario from './ui/EmptyScenario.jsx'
 
 export default function Overview({ runtime }) {
   const token = runtime.token
@@ -146,9 +147,11 @@ export default function Overview({ runtime }) {
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="cs-muted" style={{ margin: '18px 0' }}>
-              {token ? 'No submitted applications recorded yet for this cycle.' : 'Sign in with an Institutional Admin account to load live submission velocity.'}
-            </p>
+            <EmptyScenario
+              variant="velocity"
+              title={token ? 'No submissions yet' : 'Submission velocity'}
+              description={token ? 'No submitted applications recorded yet for this cycle.' : 'Sign in with an Institutional Admin account to load live submission trends.'}
+            />
           )}
         </section>
 
@@ -168,19 +171,24 @@ export default function Overview({ runtime }) {
                 <a className="cs-button cs-small" href="#/verifications">Open</a>
               </div>
             )) : (
-              <p className="cs-muted" style={{ margin: '6px 0' }}>
-                {token ? 'No elevated review flags currently active.' : 'Sign in to view flagged accounts and risk levels.'}
-              </p>
+              <EmptyScenario
+                variant="risk"
+                compact
+                title={token ? 'All accounts clear' : 'Risk & review checks'}
+                description={token ? 'No elevated review flags currently active.' : 'Sign in to view flagged accounts and risk checks.'}
+              />
             )}
-            <div style={{ width: '100%', height: 115, marginTop: 6 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={riskData}>
-                  <XAxis dataKey="level" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-                  <Tooltip />
-                  <Bar dataKey="total" fill="#17212b" radius={[5, 5, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            {riskData.some(item => item.total > 0) && (
+              <div style={{ width: '100%', height: 115, marginTop: 6 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={riskData}>
+                    <XAxis dataKey="level" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <Tooltip />
+                    <Bar dataKey="total" fill="#17212b" radius={[5, 5, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </div>
         </section>
       </div>
@@ -213,8 +221,13 @@ export default function Overview({ runtime }) {
                 </tr>
               )) : (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', color: '#6b7280', padding: '18px 12px' }}>
-                    {token ? 'No applications recorded in this tenant yet.' : 'Sign in with an Institutional Admin account to load recent applications.'}
+                  <td colSpan={5} style={{ padding: '14px 8px' }}>
+                    <EmptyScenario
+                      variant="table"
+                      compact
+                      title={token ? 'No recent applications' : 'Application ledger'}
+                      description={token ? 'No applications recorded in this tenant yet.' : 'Sign in with an Institutional Admin account to load recent applications.'}
+                    />
                   </td>
                 </tr>
               )}
