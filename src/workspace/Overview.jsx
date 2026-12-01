@@ -1,143 +1,227 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowRight, BarChart3, ChevronRight, ClipboardList, Layers3, ListChecks, RefreshCw, Settings2 } from 'lucide-react'
-import { call, getValue } from './api.js'
-import { label } from './Fields.jsx'
-import { Notice, rowTitle } from './Resources.jsx'
+import {
+  ArrowRight, ArrowUpRight, Award, Bell, CheckCircle2, FileCheck2, FileText,
+  GraduationCap, RefreshCw, ShieldAlert, Users,
+} from 'lucide-react'
+import { Area, AreaChart, Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { getAnalyticsOverview } from './ui/accountApi.js'
 
-const EASE = [0.22, 1, 0.36, 1]
-const icons = [ClipboardList, ListChecks, Layers3, BarChart3]
-const number = new Intl.NumberFormat('en-IN')
+export default function Overview({ runtime }) {
+  const token = runtime.token
+  const [live, setLive] = useState(null)
 
-function metricConfig(metric) {
-  const [id, title, source] = metric
-  const query = typeof source === 'object' ? source : {}
-  return { id, title, source, query, key: JSON.stringify([id, query]) }
-}
-
-function useMetrics(metrics, { token, epoch }) {
-  const [state, setState] = useState({})
   useEffect(() => {
-    if (!token) return
-    const controller = new AbortController()
-    const requests = new Map()
-    for (const metric of metrics) {
-      const { id, key, query } = metricConfig(metric)
-      if (!requests.has(key)) requests.set(key, call(id, { token, query, signal: controller.signal })
-        .then(result => [key, result]).catch(error => [key, { error }]))
+    if (!token) {
+      setLive(null)
+      return
     }
-    Promise.all(requests.values()).then(results => {
-      if (!controller.signal.aborted) setState(Object.fromEntries(results))
-    })
-    return () => controller.abort()
-  }, [metrics, token, epoch])
-  return state
-}
+    getAnalyticsOverview(token).then(setLive).catch(() => setLive(null))
+  }, [token, runtime.epoch])
 
-function Counts({ statuses, partial }) {
-  const entries = Object.entries(statuses).filter(([, value]) => Number.isFinite(value) && value > 0)
-    .sort(([, a], [, b]) => b - a)
-  if (!entries.length) return <Notice>No activity to chart yet.</Notice>
-  const max = Math.max(...entries.map(([, value]) => value))
-  return <>
-    <ul className="cs-bars">{entries.map(([key, value], index) => <li key={key}>
-      <span>{label(key.toLowerCase())}</span>
-      <div className="cs-track" aria-hidden="true">
-        <motion.div
-          className={'cs-bar cs-bar-' + (index % 4)}
-          initial={{ width: 0 }}
-          animate={{ width: `${value / max * 100}%` }}
-          transition={{ duration: 0.55, delay: index * 0.05, ease: EASE }}
-        />
-      </div>
-      <strong>{number.format(value)}</strong>
-    </li>)}</ul>
-    {partial && <p className="cs-help">Shows the current page of records.</p>}
-  </>
-}
+  const data = live || {}
+  const dailyData = Array.isArray(data.dailySubmissions) ? data.dailySubmissions : []
+  const riskSource = data.riskDistribution || { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 }
+  const riskData = Object.entries(riskSource).map(([level, total]) => ({ level, total }))
+  const byStatus = data.applicationsByStatus || {}
+  const recentApplications = Array.isArray(data.recentApplications) ? data.recentApplications : []
+  const anomalyFlags = Array.isArray(data.anomalyFlags) ? data.anomalyFlags : []
 
-export default function Overview({ config, runtime }) {
-  const state = useMetrics(config.metrics, runtime)
-  const results = Object.values(state).map(result => result.data).filter(Boolean)
-  const summary = results.find(data => data.applicationsByStatus)?.applicationsByStatus
-  const queue = results.find(data => Array.isArray(data.results))
-  const statuses = summary || (queue?.results || []).reduce((counts, row) => {
-    if (typeof row.status === 'string') counts[row.status] = (counts[row.status] || 0) + 1
-    return counts
-  }, {})
-  const links = [
-    ...config.queues.map(slug => config.sections.find(section => section.slug === slug)).filter(Boolean),
-    { slug: 'profile', title: 'Profile and settings', lead: 'Account identity, role verification, and workspace display preferences.' },
+  const stats = [
+    { label: 'Total Applications', value: data.applicationsCount ?? 0, change: token ? 'Live cycle total' : 'Sign in to load', icon: FileText, bg: '#eef2ff', color: '#4f46e5' },
+    { label: 'Pending KYC Review', value: data.pendingVerificationsCount ?? 0, change: 'Needs inspection', icon: ShieldAlert, bg: '#fef3c7', color: '#b45309' },
+    { label: 'Active Schemes', value: data.activeSchemesCount ?? 0, change: 'Policies live', icon: GraduationCap, bg: '#e0f2fe', color: '#0369a1' },
+    { label: 'Documents Logged', value: data.documentsCount ?? 0, change: 'OCR pipeline', icon: RefreshCw, bg: '#f0fdfa', color: '#0f766e' },
+    { label: 'Passports Issued', value: data.passportsIssuedCount ?? 0, change: 'Quorum sealed', icon: Award, bg: '#d1fae5', color: '#059669' },
+    { label: 'Registered Users', value: data.usersCount ?? 0, change: 'Tenant accounts', icon: Users, bg: '#f3e8ff', color: '#7c3aed' },
   ]
-  const failures = Object.values(state).some(result => result.error)
 
-  return <div className="cs-overview">
-    <section className="cs-metrics" aria-label="Workspace totals">
-      {config.metrics.map((metric, index) => {
-        const { key, title, source } = metricConfig(metric)
-        const result = state[key]
-        const raw = typeof source === 'string' ? result?.data?.[source] : result?.data?.count
-        const Icon = icons[index % icons.length]
-        return (
-          <motion.article
-            key={title}
-            className="cs-metric"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            whileHover={{ y: -2 }}
-            transition={{ duration: 0.34, delay: index * 0.05, ease: EASE }}
-          >
-            <span className="cs-metric-icon"><Icon size={19} strokeWidth={1.8} /></span>
-            <p>{title}</p>
-            <strong>{typeof raw === 'number' ? number.format(raw) : '—'}</strong>
-            {(result?.error || !runtime.token) && <span className="cs-help">{runtime.token ? 'Unavailable' : 'Sign-in required'}</span>}
-          </motion.article>
-        )
-      })}
-    </section>
+  const workflow = [
+    { label: 'Submitted', value: byStatus.SUBMITTED ?? 0, icon: FileText, color: '#2563eb', bg: '#dbeafe' },
+    { label: 'OCR Extracted', value: byStatus.OCR_DONE ?? 0, icon: RefreshCw, color: '#0d9488', bg: '#ccfbf1' },
+    { label: 'Officer Review', value: byStatus.UNDER_REVIEW ?? 0, icon: FileCheck2, color: '#d97706', bg: '#fef3c7' },
+    { label: 'Committee Quorum', value: byStatus.COMMITTEE_REVIEW ?? 0, icon: Users, color: '#7c3aed', bg: '#ede9fe' },
+    { label: 'Scholar Passports', value: byStatus.FINAL_AWARDED ?? 0, icon: CheckCircle2, color: '#059669', bg: '#d1fae5' },
+  ]
 
-    {failures && <Notice kind="error" action={<button className="cs-button" type="button" onClick={runtime.refresh}><RefreshCw size={15} /> Refresh</button>}>
-      Some totals could not be loaded. Open a workspace for details.
-    </Notice>}
+  return (
+    <div className="gz-admin-page">
+      {/* Glazzarto_Admin Hero Panel */}
+      <section className="gz-hero-panel">
+        <div className="gz-hero-copy">
+          <span className="gz-eyebrow">
+            {live ? 'INSTITUTIONAL COMMAND · LIVE TELEMETRY' : 'INSTITUTIONAL COMMAND · SIGN IN REQUIRED'}
+          </span>
+          <h1 className="gz-hero-title">Scholarship Governance &amp; KYC Command</h1>
+          <p className="gz-hero-text">
+            Inspect student onboarding proofs, CSR partner mandates, multi-model OCR telemetry, and scheme policies in real time.
+          </p>
+        </div>
+        <div className="gz-hero-metrics">
+          <div className="gz-hero-metric">
+            <span className="gz-hero-metric-lbl">Pending KYC</span>
+            <strong>{data.pendingVerificationsCount ?? 0}</strong>
+            <span className="gz-hero-metric-hint">Slide-over drawer ready</span>
+          </div>
+          <div className="gz-hero-metric">
+            <span className="gz-hero-metric-lbl">Awards Sealed</span>
+            <strong>{data.passportsIssuedCount ?? 0}</strong>
+            <span className="gz-hero-metric-hint">100% policy compliant</span>
+          </div>
+          <div className="gz-hero-actions">
+            <a className="cs-button cs-primary cs-small" href="#/verifications">
+              Review KYC Queue <ArrowUpRight size={14} />
+            </a>
+            <a className="cs-button cs-small" href="#/launch-scheme">
+              Launch Scheme
+            </a>
+          </div>
+        </div>
+      </section>
 
-    <div className="cs-overview-grid">
-      <motion.section
-        className="cs-panel"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, delay: 0.1, ease: EASE }}
-      >
-        <header className="cs-panel-title"><div><h2>Activity by status</h2><p>{summary ? 'Institutional applications' : 'Your current queue'}</p></div><BarChart3 size={19} /></header>
-        <Counts statuses={statuses} partial={!summary && queue?.nextOffset != null} />
-      </motion.section>
-      <motion.section
-        className="cs-panel"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, delay: 0.16, ease: EASE }}
-      >
-        <header className="cs-panel-title"><h2>Workspaces</h2><Settings2 size={18} aria-hidden="true" /></header>
-        <div className="cs-quick-links">{links.map(section => <a key={section.slug} href={'#/' + section.slug}>
-          <span><strong>{section.title}</strong><small>{section.lead}</small></span><ArrowRight size={18} />
-        </a>)}</div>
-      </motion.section>
+      {/* Glazzarto_Admin 6 KPI Stat Cards */}
+      <section className="gz-stats-grid" aria-label="Institutional KPI overview">
+        {stats.map(item => {
+          const Icon = item.icon
+          return (
+            <div key={item.label} className="gz-stat-card">
+              <div className="gz-stat-head">
+                <span className="gz-stat-icon" style={{ background: item.bg, color: item.color }}>
+                  <Icon size={18} />
+                </span>
+                <span className="gz-stat-label">{item.label}</span>
+              </div>
+              <div className="gz-stat-body">
+                <strong className="gz-stat-value">{item.value}</strong>
+                <span className="gz-stat-change">{item.change}</span>
+              </div>
+            </div>
+          )
+        })}
+      </section>
+
+      {/* Glazzarto_Admin Horizontal Workflow Pipeline */}
+      <section className="gz-glass-card">
+        <div className="gz-glass-head">
+          <h2 className="gz-serif-title">Scholarship Verification Pipeline</h2>
+          <a href="#/applications" className="gz-view-all">Open queue <ArrowRight size={14} /></a>
+        </div>
+        <div className="gz-workflow-grid">
+          {workflow.map(step => {
+            const Icon = step.icon
+            return (
+              <div key={step.label} className="gz-workflow-item">
+                <span className="gz-stat-icon" style={{ background: step.bg, color: step.color, width: 44, height: 44, borderRadius: 12 }}>
+                  <Icon size={21} />
+                </span>
+                <span className="gz-workflow-lbl">{step.label}</span>
+                <strong className="gz-workflow-val">{step.value}</strong>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* Glazzarto_Admin 2fr 1fr Analytics & Alerts Row */}
+      <div className="gz-grid-2col">
+        <section className="gz-glass-card">
+          <div className="gz-glass-head">
+            <h2 className="gz-serif-title">Application Intake Velocity</h2>
+            <span className="gz-pill">{dailyData.length ? `${dailyData.length} checkpoints` : 'No data yet'}</span>
+          </div>
+          {dailyData.length > 0 ? (
+            <div style={{ width: '100%', height: 240 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={dailyData}>
+                  <defs>
+                    <linearGradient id="adminOrdersAmber" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#d97706" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="#d97706" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6b7280' }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6b7280' }} axisLine={false} tickLine={false} />
+                  <Tooltip />
+                  <Area type="monotone" dataKey="count" stroke="#d97706" strokeWidth={2.5} fill="url(#adminOrdersAmber)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <p className="cs-muted" style={{ margin: '18px 0' }}>
+              {token ? 'No submitted applications recorded yet for this cycle.' : 'Sign in with an Institutional Admin account to load live submission velocity.'}
+            </p>
+          )}
+        </section>
+
+        <section className="gz-glass-card">
+          <div className="gz-glass-head">
+            <h2 className="gz-serif-title">ML Risk &amp; Alerts</h2>
+            <a href="#/verifications" className="gz-view-all">Inspect</a>
+          </div>
+          <div className="gz-list-col">
+            {anomalyFlags.length > 0 ? anomalyFlags.map(flag => (
+              <div key={flag.userId} className="gz-list-row">
+                <span className="gz-list-icon"><Bell size={16} /></span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <strong style={{ display: 'block', fontSize: 13 }}>{flag.name}</strong>
+                  <span style={{ fontSize: 12, color: '#6b7280' }}>Risk score {flag.riskScore}/100 ({flag.riskLevel})</span>
+                </div>
+                <a className="cs-button cs-small" href="#/verifications">Open</a>
+              </div>
+            )) : (
+              <p className="cs-muted" style={{ margin: '6px 0' }}>
+                {token ? 'No elevated ML risk flags currently active.' : 'Sign in to view calibrated ML fraud risk distribution.'}
+              </p>
+            )}
+            <div style={{ width: '100%', height: 115, marginTop: 6 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={riskData}>
+                  <XAxis dataKey="level" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <Tooltip />
+                  <Bar dataKey="total" fill="#17212b" radius={[5, 5, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Glazzarto_Admin Recent Queue Table */}
+      <section className="gz-glass-card">
+        <div className="gz-glass-head">
+          <h2 className="gz-serif-title">Recent Applications &amp; Onboarding Activity</h2>
+          <a href="#/applications" className="gz-view-all">All cases <ArrowRight size={14} /></a>
+        </div>
+        <div className="gz-table-wrap">
+          <table className="gz-table">
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>Applicant</th>
+                <th>Scheme</th>
+                <th>Stage</th>
+                <th>Rule Standing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recentApplications.length > 0 ? recentApplications.map(row => (
+                <tr key={row.id}>
+                  <td className="gz-table-id">{row.applicationNumber}</td>
+                  <td>{row.applicantName}</td>
+                  <td className="gz-table-meta">{row.schemeTitle}</td>
+                  <td><span className="cs-status cs-attention">{row.status}</span></td>
+                  <td><span className="cs-pill">{row.ruleEngineResult || 'PENDING'}</span></td>
+                </tr>
+              )) : (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: 'center', color: '#6b7280', padding: '18px 12px' }}>
+                    {token ? 'No applications recorded in this tenant yet.' : 'Sign in with an Institutional Admin account to load recent applications.'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
-
-    <motion.section
-      className="cs-panel"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.2, ease: EASE }}
-    >
-      <header className="cs-panel-title">
-        <div><h2>Queue snapshot</h2><p>Recent entries from your current queue</p></div>
-        <a className="cs-button cs-small" href={'#/' + config.queues[0]}>Open queue <ArrowRight size={15} /></a>
-      </header>
-      {!queue?.results.length ? <Notice>{runtime.token ? 'No records to display yet.' : 'Sign in to view your queue.'}</Notice>
-        : <div className="cs-snapshot">{queue.results.slice(0, 5).map((row, index) => <a key={row.id ?? index} href={'#/' + config.queues[0]}>
-          <span><strong>{rowTitle(row)}</strong><small>{getValue(row, 'scheme.title|publisher|applicationNumber|category') || ''}</small></span>
-          {row.status && <span className="cs-pill">{label(row.status.toLowerCase())}</span>}<ChevronRight size={16} />
-        </a>)}</div>}
-    </motion.section>
-  </div>
+  )
 }
