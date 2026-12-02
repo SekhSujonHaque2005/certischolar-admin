@@ -303,7 +303,7 @@ export default function VerificationsQueue({ runtime }) {
       >
         <form onSubmit={handleProvision} style={{ display: 'grid', gap: 12 }}>
           <div className="cs-input">
-            <label>Staff role</label>
+            <label>Staff role<span className="cs-required-star" aria-hidden="true">*</span></label>
             <AriaListbox
               value={staffForm.role}
               options={[
@@ -314,11 +314,11 @@ export default function VerificationsQueue({ runtime }) {
             />
           </div>
           <div className="cs-input">
-            <label>Full name</label>
+            <label>Full name<span className="cs-required-star" aria-hidden="true">*</span></label>
             <input required value={staffForm.fullName} onChange={e => setStaffForm({ ...staffForm, fullName: e.target.value })} />
           </div>
           <div className="cs-input">
-            <label>Institutional email</label>
+            <label>Institutional email<span className="cs-required-star" aria-hidden="true">*</span></label>
             <input type="email" required value={staffForm.email} onChange={e => setStaffForm({ ...staffForm, email: e.target.value })} />
           </div>
           <div className="cs-fields">

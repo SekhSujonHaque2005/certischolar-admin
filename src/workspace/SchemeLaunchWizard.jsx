@@ -461,7 +461,7 @@ export default function SchemeLaunchWizard({ runtime }) {
                 <div style={{ display: 'grid', gap: 16 }}>
                   <div className="cs-fields">
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-code`}>Scheme code (URL slug) *</label>
+                      <label htmlFor={`${idPrefix}-code`}>Scheme code (URL slug)<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input
                         id={`${idPrefix}-code`}
                         required
@@ -472,27 +472,27 @@ export default function SchemeLaunchWizard({ runtime }) {
                       />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-title`}>Public Scholarship Title *</label>
+                      <label htmlFor={`${idPrefix}-title`}>Public Scholarship Title<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-title`} required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
                     </div>
                     <div className="cs-input">
-                      <label id={`${idPrefix}-cycle-lbl`} htmlFor={`${idPrefix}-cycle`}>Academic Cycle *</label>
+                      <label id={`${idPrefix}-cycle-lbl`} htmlFor={`${idPrefix}-cycle`}>Academic Cycle<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AriaListbox id={`${idPrefix}-cycle`} labelId={`${idPrefix}-cycle-lbl`} value={form.academic_cycle} options={cycles} onChange={val => setForm({ ...form, academic_cycle: val })} />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-deadline`}>Submission Deadline *</label>
+                      <label htmlFor={`${idPrefix}-deadline`}>Submission Deadline<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-deadline`} type="date" required value={form.deadline} onChange={e => setForm({ ...form, deadline: e.target.value })} />
                     </div>
                     <div className="cs-input">
-                      <label id={`${idPrefix}-cat-lbl`} htmlFor={`${idPrefix}-cat`}>Category *</label>
+                      <label id={`${idPrefix}-cat-lbl`} htmlFor={`${idPrefix}-cat`}>Category<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AriaListbox id={`${idPrefix}-cat`} labelId={`${idPrefix}-cat-lbl`} value={form.category} options={CATEGORIES} onChange={val => setForm({ ...form, category: val })} />
                     </div>
                     <div className="cs-input">
-                      <label id={`${idPrefix}-lvl-lbl`} htmlFor={`${idPrefix}-lvl`}>Education Level *</label>
+                      <label id={`${idPrefix}-lvl-lbl`} htmlFor={`${idPrefix}-lvl`}>Education Level<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AriaListbox id={`${idPrefix}-lvl`} labelId={`${idPrefix}-lvl-lbl`} value={form.education_level} options={EDUCATION_LEVELS} onChange={val => setForm({ ...form, education_level: val })} />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-pub`}>Publisher / Sponsoring Unit *</label>
+                      <label htmlFor={`${idPrefix}-pub`}>Publisher / Sponsoring Unit<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-pub`} required value={form.publisher} onChange={e => setForm({ ...form, publisher: e.target.value })} />
                     </div>
                     <div className="cs-input">
@@ -500,7 +500,7 @@ export default function SchemeLaunchWizard({ runtime }) {
                       <AriaListbox id={`${idPrefix}-ptype`} labelId={`${idPrefix}-ptype-lbl`} value={form.publisher_type} options={PUBLISHER_TYPES} onChange={val => setForm({ ...form, publisher_type: val })} />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-loc`}>Campus / Region *</label>
+                      <label htmlFor={`${idPrefix}-loc`}>Campus / Region<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-loc`} required value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} />
                     </div>
                     <div className="cs-input">
@@ -576,7 +576,7 @@ export default function SchemeLaunchWizard({ runtime }) {
                 <div style={{ display: 'grid', gap: 16 }}>
                   <div className="cs-fields">
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-seats`}>Seat Quota *</label>
+                      <label htmlFor={`${idPrefix}-seats`}>Seat Quota<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-seats`} type="number" min="1" required value={form.quota_seats} onChange={e => setForm({ ...form, quota_seats: e.target.value })} />
                     </div>
                     <div className="cs-input">
@@ -596,7 +596,7 @@ export default function SchemeLaunchWizard({ runtime }) {
                       <AriaListbox id={`${idPrefix}-sched`} labelId={`${idPrefix}-sched-lbl`} value={form.disbursement_schedule} options={DISBURSEMENT_SCHEDULES} onChange={val => setForm({ ...form, disbursement_schedule: val })} />
                     </div>
                     <div className="cs-input">
-                      <label htmlFor={`${idPrefix}-eff`}>Effective Launch Date *</label>
+                      <label htmlFor={`${idPrefix}-eff`}>Effective Launch Date<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <input id={`${idPrefix}-eff`} type="date" required value={form.effective_on} onChange={e => setForm({ ...form, effective_on: e.target.value })} />
                     </div>
                   </div>
@@ -614,7 +614,7 @@ export default function SchemeLaunchWizard({ runtime }) {
 
                   <div className="cs-input">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <label htmlFor={`${idPrefix}-benefit`}>Benefit Summary *</label>
+                      <label htmlFor={`${idPrefix}-benefit`}>Benefit Summary<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AiDraftButton token={token} task="scheme_benefits" label="Draft benefit" context={{ title: form.title, notes: form.benefit_summary }} onDraft={text => setForm({ ...form, benefit_summary: text.slice(0, 155) })} />
                     </div>
                     <input id={`${idPrefix}-benefit`} maxLength={160} required value={form.benefit_summary} onChange={e => setForm({ ...form, benefit_summary: e.target.value })} />
@@ -622,7 +622,7 @@ export default function SchemeLaunchWizard({ runtime }) {
 
                   <div className="cs-input">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <label htmlFor={`${idPrefix}-desc`}>Program Description & Guidelines *</label>
+                      <label htmlFor={`${idPrefix}-desc`}>Program Description &amp; Guidelines<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AiDraftButton token={token} task="scheme_description" label="Draft description" context={{ title: form.title, category: form.category, notes: form.description }} onDraft={text => setForm({ ...form, description: text })} />
                     </div>
                     <textarea id={`${idPrefix}-desc`} rows={3} required value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />

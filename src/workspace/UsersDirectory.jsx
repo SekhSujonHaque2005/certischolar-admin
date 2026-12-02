@@ -436,15 +436,15 @@ export default function UsersDirectory({ runtime }) {
         <form onSubmit={handleCreateSubmit} style={{ display: 'grid', gap: 14 }}>
           <div className="cs-fields">
             <div className="cs-input">
-              <label htmlFor={`${idPrefix}-c-name`}>Full Name *</label>
+              <label htmlFor={`${idPrefix}-c-name`}>Full Name<span className="cs-required-star" aria-hidden="true">*</span></label>
               <input id={`${idPrefix}-c-name`} required value={createForm.full_name} onChange={e => setCreateForm({ ...createForm, full_name: e.target.value })} />
             </div>
             <div className="cs-input">
-              <label htmlFor={`${idPrefix}-c-email`}>Institutional / Contact Email *</label>
+              <label htmlFor={`${idPrefix}-c-email`}>Institutional / Contact Email<span className="cs-required-star" aria-hidden="true">*</span></label>
               <input id={`${idPrefix}-c-email`} type="email" required value={createForm.email} onChange={e => setCreateForm({ ...createForm, email: e.target.value })} />
             </div>
             <div className="cs-input">
-              <label id={`${idPrefix}-c-role-lbl`} htmlFor={`${idPrefix}-c-role`}>Account Role *</label>
+              <label id={`${idPrefix}-c-role-lbl`} htmlFor={`${idPrefix}-c-role`}>Account Role<span className="cs-required-star" aria-hidden="true">*</span></label>
               <AriaListbox
                 id={`${idPrefix}-c-role`}
                 labelId={`${idPrefix}-c-role-lbl`}
@@ -524,11 +524,11 @@ export default function UsersDirectory({ runtime }) {
             <form onSubmit={handleSaveEdit} style={{ display: 'grid', gap: 12 }}>
               <div className="cs-fields">
                 <div className="cs-input">
-                  <label htmlFor={`${idPrefix}-e-name`}>Full Name *</label>
+                  <label htmlFor={`${idPrefix}-e-name`}>Full Name<span className="cs-required-star" aria-hidden="true">*</span></label>
                   <input id={`${idPrefix}-e-name`} required value={editForm.full_name} onChange={e => setEditForm({ ...editForm, full_name: e.target.value })} />
                 </div>
                 <div className="cs-input">
-                  <label htmlFor={`${idPrefix}-e-email`}>Email *</label>
+                  <label htmlFor={`${idPrefix}-e-email`}>Email<span className="cs-required-star" aria-hidden="true">*</span></label>
                   <input id={`${idPrefix}-e-email`} type="email" required value={editForm.email} onChange={e => setEditForm({ ...editForm, email: e.target.value })} />
                 </div>
                 <div className="cs-input">
@@ -617,7 +617,7 @@ export default function UsersDirectory({ runtime }) {
               </div>
 
               <div className="cs-input">
-                <label htmlFor={`${idPrefix}-e-reason`}>Audit Note</label>
+                <label htmlFor={`${idPrefix}-e-reason`}>Audit Note<span className="cs-required-star" aria-hidden="true">*</span></label>
                 <input id={`${idPrefix}-e-reason`} required value={editForm.reason} onChange={e => setEditForm({ ...editForm, reason: e.target.value })} />
               </div>
 
@@ -631,7 +631,7 @@ export default function UsersDirectory({ runtime }) {
                 <KeyRound size={15} /> Set or Rotate User Password
               </strong>
               <div className="cs-input">
-                <label htmlFor={`${idPrefix}-pw-new`}>New Password (minimum 8 characters)</label>
+                <label htmlFor={`${idPrefix}-pw-new`}>New Password (minimum 8 characters)<span className="cs-required-star" aria-hidden="true">*</span></label>
                 <input
                   id={`${idPrefix}-pw-new`}
                   type="password"
