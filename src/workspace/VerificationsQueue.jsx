@@ -73,8 +73,8 @@ export default function VerificationsQueue({ runtime }) {
 
   async function handleDecision(action) {
     if (!token || !selected || busy) return
-    if (action !== 'APPROVE' && !decisionNote.trim()) {
-      setDrawerStatus({ kind: 'error', text: 'Provide a clear reason when requesting a re-upload or rejecting.' })
+    if (action === 'REJECT' && !decisionNote.trim()) {
+      setDrawerStatus({ kind: 'error', text: 'Provide a clear reason when rejecting a verification submission.' })
       return
     }
     setBusy(true)
@@ -82,11 +82,20 @@ export default function VerificationsQueue({ runtime }) {
     try {
       const updated = await decideAdminVerification(token, selected.id, {
         action,
-        reason: decisionNote.trim() || 'Verified against uploaded institutional document.',
+        reason: decisionNote.trim() || (
+          action === 'REQUEST_REUPLOAD'
+            ? 'Administrator granted document re-upload access. Please submit a clear, complete scan.'
+            : 'Verified against uploaded institutional document.'
+        ),
         notes: decisionNote.trim(),
       })
       setSelected(updated)
-      setDrawerStatus({ kind: 'success', text: `Verification updated: ${updated.onboarding?.status}` })
+      const statusMsg = action === 'REQUEST_REUPLOAD'
+        ? `Re-upload access granted and notification email queued for ${selected.email}.`
+        : action === 'APPROVE'
+          ? `Account approved and activation email queued for ${selected.email}.`
+          : `Verification updated: ${updated.onboarding?.status}`
+      setDrawerStatus({ kind: 'success', text: statusMsg })
       loadQueue()
       runtime.refresh?.()
     } catch (err) {
@@ -284,8 +293,14 @@ export default function VerificationsQueue({ runtime }) {
               <button type="button" className="cs-button cs-small" disabled={busy} onClick={() => handleDecision('REJECT')}>
                 <XCircle size={14} /> Reject
               </button>
-              <button type="button" className="cs-button cs-small" disabled={busy} onClick={() => handleDecision('REQUEST_REUPLOAD')}>
-                <RotateCcw size={14} /> Request Re-upload
+              <button
+                type="button"
+                className="cs-button cs-small"
+                disabled={busy || !ob.hasDocument || ob.kycStatus === 'action_required'}
+                title={!ob.hasDocument ? 'Student has not submitted a document yet' : ob.kycStatus === 'action_required' ? 'Re-upload access and email already sent' : 'Unlock re-upload and email the student automatically'}
+                onClick={() => handleDecision('REQUEST_REUPLOAD')}
+              >
+                <RotateCcw size={14} /> {ob.kycStatus === 'action_required' ? 'Re-upload Mail Sent' : 'Allow Re-upload & Send Mail'}
               </button>
               <button type="button" className="cs-button cs-primary cs-small" disabled={busy} onClick={() => handleDecision('APPROVE')}>
                 <ShieldCheck size={14} /> Approve & Activate
