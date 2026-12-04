@@ -494,7 +494,7 @@ export default function SchemeLaunchWizard({ runtime }) {
         const refreshed = await call('getManagedScheme', { token, params: { code: editingCode } })
         latestEtag = refreshed.etag || ''
       }
-      const res = await call('createSchemeChange', { token, etag: editingCode ? latestEtag : undefined, body: payload })
+      const res = await call('proposeSchemeChange', { token, etag: editingCode ? latestEtag : undefined, body: payload })
       setCreated(res.data)
       loadSchemeDirectory()
       runtime.refresh?.()
