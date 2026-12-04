@@ -363,7 +363,7 @@ function Mutation({ block, op, context, runtime }) {
     )}
     {state?.error && <ErrorNotice error={state.error}>{state.error.status === 412 && <p>Refresh the record and review the latest data before trying again.</p>}</ErrorNotice>}
     {state?.done && <Notice kind="success"><strong>Saved by Core.</strong></Notice>}
-    {state?.done && state.data && <details className="cs-result" open={['createPartnerKey', 'createPartnerWebhookSubscription', 'getCitedScholarshipGuidance', 'checkOpportunityMatch', 'previewPassportDisclosure'].includes(block.id)}>
+    {state?.done && state.data && <details className="cs-result" open={['createPartnerKey', 'createPartnerWebhookSubscription', 'getCitedScholarshipGuidance', 'checkOpportunityMatch', 'previewPassportDisclosure', 'createStaffInvitation', 'resendStaffInvitation'].includes(block.id)}>
       <summary>Result</summary><Record value={state.data} />
     </details>}
   </form>

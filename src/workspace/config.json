@@ -330,7 +330,7 @@
         },
         {
           "id": "createStaffInvitation",
-          "label": "Invite staff member"
+          "label": "Invite staff member & send email"
         },
         {
           "id": "listStaffInvitations",
@@ -339,6 +339,13 @@
             "invitation_id": "id"
           },
           "children": [
+            {
+              "id": "resendStaffInvitation",
+              "label": "Send / Resend invite mail",
+              "when": {
+                "status": "PENDING"
+              }
+            },
             {
               "id": "revokeStaffInvitation",
               "label": "Revoke invitation",
@@ -4227,6 +4234,24 @@
         "$ref": "#/components/schemas/OperatorReason"
       },
       "contentType": "application/json",
+      "binary": false
+    },
+    "resendStaffInvitation": {
+      "path": "/api/v1/admin/staff-invitations/{invitation_id}/resend/",
+      "method": "POST",
+      "label": "Send or resend the staff invitation email with verification code",
+      "auth": true,
+      "params": [
+        {
+          "name": "invitation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
       "binary": false
     },
     "revokeStaffInvitation": {

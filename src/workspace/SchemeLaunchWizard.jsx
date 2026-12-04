@@ -71,7 +71,7 @@ const BANNER_PRESETS = [
 
 function makeDocRow(docType = 'MARKSHEET_12TH', docLabel = '12th Board Marksheet', required = true, reason = '') {
   return {
-    id: `doc_${Math.random().toString(36).slice(2, 8)}`,
+    id: `doc_${crypto.randomUUID().slice(0, 8)}`,
     docType,
     label: docLabel,
     customLabel: docType === 'OTHER_DOCUMENT' ? docLabel : '',
@@ -83,7 +83,7 @@ function makeDocRow(docType = 'MARKSHEET_12TH', docLabel = '12th Board Marksheet
 
 function makeCustomStep(index = 1) {
   return {
-    id: `step_${index}_${Math.random().toString(36).slice(2, 6)}`,
+    id: `step_${index}_${crypto.randomUUID().slice(0, 6)}`,
     title: `Additional Question Group ${index}`,
     description: '',
     fields: [
@@ -97,6 +97,13 @@ function makeCustomStep(index = 1) {
       },
     ],
   }
+}
+
+function roundTwoDecimals(raw) {
+  if (raw === '' || raw === null || raw === undefined) return null
+  const num = Number(raw)
+  if (!Number.isFinite(num)) return null
+  return Number(num.toFixed(2))
 }
 
 function defaultDates() {
@@ -152,8 +159,10 @@ export default function SchemeLaunchWizard({ runtime }) {
   const [step, setStep] = useState(1)
   const [form, setForm] = useState(createInitialForm)
   const [cycles, setCycles] = useState([{ value: '2026-27', label: '2026-27' }])
+  const [cycleRecords, setCycleRecords] = useState([])
   const [existingSchemes, setExistingSchemes] = useState([])
   const [editingCode, setEditingCode] = useState('')
+  const [editingEtag, setEditingEtag] = useState('')
   const [tagDraft, setTagDraft] = useState('')
   const [audienceDraft, setAudienceDraft] = useState('')
   const [stageDraft, setStageDraft] = useState('')
@@ -164,18 +173,31 @@ export default function SchemeLaunchWizard({ runtime }) {
   const [error, setError] = useState('')
   const [created, setCreated] = useState(null)
 
-  useEffect(() => {
+  function loadSchemeDirectory() {
+    if (token) {
+      call('listManagedSchemes', { token, query: { limit: 100 } })
+        .then(res => {
+          if (res.data?.results) setExistingSchemes(res.data.results)
+        })
+        .catch(() => {})
+      return
+    }
     fetch(new URL('/api/v1/schemes/?open_only=false&limit=100', apiOrigin()))
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
         if (data?.results) setExistingSchemes(data.results)
       })
       .catch(() => {})
+  }
+
+  useEffect(() => {
+    loadSchemeDirectory()
     if (!token) return
     call('listAcademicCycles', { token })
       .then(res => {
         const list = res.data?.results || []
         if (list.length) {
+          setCycleRecords(list)
           setCycles(list.map(c => ({ value: c.code, label: `${c.code} (${c.startsOn} to ${c.endsOn})` })))
           setForm(prev => ({ ...prev, academic_cycle: prev.academic_cycle || list[0].code }))
         }
@@ -186,16 +208,26 @@ export default function SchemeLaunchWizard({ runtime }) {
   async function loadExistingScheme(code) {
     if (!code) {
       setEditingCode('')
+      setEditingEtag('')
       setForm(createInitialForm())
       return
     }
     setError('')
     try {
-      const res = await fetch(new URL(`/api/v1/schemes/${encodeURIComponent(code)}/?include_demo=true`, apiOrigin()))
-      if (!res.ok) throw new Error('Could not load that scheme for editing.')
-      const s = await res.json()
+      let s
+      let etag = ''
+      if (token) {
+        const managed = await call('getManagedScheme', { token, params: { code } })
+        s = managed.data
+        etag = managed.etag || ''
+      } else {
+        const res = await fetch(new URL(`/api/v1/schemes/${encodeURIComponent(code)}/?include_demo=true`, apiOrigin()))
+        if (!res.ok) throw new Error('Could not load that scheme for editing.')
+        s = await res.json()
+      }
       const { today } = defaultDates()
       setEditingCode(s.code)
+      setEditingEtag(etag || (s.updatedAt ? `W/"${s.updatedAt}"` : ''))
       setForm({
         scheme_code: s.code,
         title: s.title || '',
@@ -205,7 +237,7 @@ export default function SchemeLaunchWizard({ runtime }) {
         category: s.category || 'Merit',
         education_level: s.educationLevel || 'Undergraduate',
         location: s.location || 'Phagwara, Punjab',
-        benefit_summary: s.benefitSummary || '',
+        benefit_summary: s.benefit || s.benefitSummary || '',
         benefit_percentage: s.benefitPercentage ?? '',
         min_percentage: s.minPercentage ?? '',
         max_annual_income: s.maxAnnualIncome ?? '',
@@ -221,19 +253,27 @@ export default function SchemeLaunchWizard({ runtime }) {
         tags: Array.isArray(s.tags) && s.tags.length ? s.tags : ['scholarship'],
         target_audience: Array.isArray(s.targetAudience) ? s.targetAudience : [],
         selection_stages: Array.isArray(s.selectionStages) ? s.selectionStages : [],
-        min_documents_required: Number(s.minDocumentsRequired || 0),
+        min_documents_required: Number(
+          s.minDocumentsRequired ?? (Array.isArray(s.requiredDocuments) ? s.requiredDocuments.filter(d => d.required !== false).length : 0),
+        ),
         required_documents: Array.isArray(s.requiredDocuments) && s.requiredDocuments.length
           ? s.requiredDocuments.map((d, idx) => ({
               id: d.id || `doc_${idx}`,
               docType: d.docType || 'OTHER_DOCUMENT',
               label: d.label || d.docType,
-              customLabel: d.customLabel || '',
+              customLabel: d.customLabel || (d.docType === 'OTHER_DOCUMENT' ? d.label || '' : ''),
               required: d.required !== false,
               reason: d.reason || '',
               acceptedFormats: Array.isArray(d.acceptedFormats) && d.acceptedFormats.length ? d.acceptedFormats : ['PDF', 'JPG', 'PNG'],
             }))
           : [],
-        custom_steps: Array.isArray(s.customSteps) ? s.customSteps : [],
+        custom_steps: Array.isArray(s.customSteps) ? s.customSteps.map(st => ({
+          ...st,
+          fields: (st.fields || []).map(f => ({
+            ...f,
+            optionsText: Array.isArray(f.options) ? f.options.join(', ') : '',
+          })),
+        })) : [],
         description: s.description || '',
       })
       setStep(1)
@@ -320,13 +360,75 @@ export default function SchemeLaunchWizard({ runtime }) {
   async function handleSubmit(e) {
     e.preventDefault()
     if (!token || busy) return
-    setBusy(true)
     setError('')
+
+    const cleanCode = form.scheme_code.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '')
+    if (!cleanCode) {
+      setStep(1)
+      setError('Enter a valid URL-safe scheme code (e.g. lpu-merit-2026).')
+      return
+    }
+    if (!form.title.trim() || !form.publisher.trim() || !form.location.trim() || !form.deadline) {
+      setStep(1)
+      setError('Complete all required fields in Step 1 (Code, Title, Publisher, Location, Deadline).')
+      return
+    }
+    const activeCycle = cycleRecords.find(c => c.code === form.academic_cycle)
+    if (activeCycle && (form.deadline < activeCycle.startsOn || form.deadline > activeCycle.endsOn)) {
+      setStep(1)
+      setError(`Deadline must fall inside cycle ${activeCycle.code} (${activeCycle.startsOn} to ${activeCycle.endsOn}).`)
+      return
+    }
+    if (!form.benefit_summary.trim() || !form.description.trim() || !form.effective_on || Number(form.quota_seats) < 1) {
+      setStep(2)
+      setError('Complete Benefit Summary, Program Description, Seat Quota, and Effective Date in Step 2.')
+      return
+    }
+    if (form.is_active && form.effective_on > form.deadline) {
+      setStep(2)
+      setError('Effective Launch Date cannot be after the Submission Deadline when the scheme is open.')
+      return
+    }
+    for (let i = 0; i < form.required_documents.length; i += 1) {
+      if (!form.required_documents[i].label?.trim()) {
+        setStep(3)
+        setError(`Enter a student-facing label for Document Requirement #${i + 1}.`)
+        return
+      }
+    }
+    for (let i = 0; i < form.custom_steps.length; i += 1) {
+      const st = form.custom_steps[i]
+      if (!st.title?.trim()) {
+        setStep(4)
+        setError(`Enter a title for Extra Step #${i + 1}.`)
+        return
+      }
+      for (const f of st.fields || []) {
+        if (!f.label?.trim()) {
+          setStep(4)
+          setError(`Enter a field label inside Extra Step "${st.title}".`)
+          return
+        }
+        const opts = typeof f.optionsText === 'string'
+          ? f.optionsText.split(',').map(x => x.trim()).filter(Boolean)
+          : (Array.isArray(f.options) ? f.options : [])
+        if (f.type === 'select' && !opts.length) {
+          setStep(4)
+          setError(`Dropdown field "${f.label}" requires at least one comma-separated option.`)
+          return
+        }
+      }
+    }
+
+    setBusy(true)
     try {
       const hasIncomeDoc = form.required_documents.some(d => d.docType === 'INCOME_CERTIFICATE' && d.required)
       const hasCategoryDoc = form.required_documents.some(d => d.docType === 'CASTE_CERTIFICATE' && d.required)
-      const cleanCode = form.scheme_code.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '')
-      if (!cleanCode) throw new Error('Enter a valid URL-safe scheme code (e.g. lpu-merit-2026).')
+      const parsedIncome = form.max_annual_income === '' || form.max_annual_income === null ? null : parseInt(form.max_annual_income, 10)
+      if (parsedIncome !== null && (!Number.isInteger(parsedIncome) || parsedIncome < 0)) {
+        setStep(2)
+        throw new Error('Maximum Annual Household Income must be a whole number in rupees.')
+      }
 
       const payload = {
         scheme_code: cleanCode,
@@ -335,17 +437,17 @@ export default function SchemeLaunchWizard({ runtime }) {
           title: form.title.trim(),
           publisher: form.publisher.trim(),
           publisher_type: form.publisher_type,
-          trust_label: form.trust_label.trim(),
+          trust_label: form.trust_label.trim() || 'Institutional verified scholarship',
           category: form.category,
           education_level: form.education_level,
           location: form.location.trim(),
           benefit_summary: form.benefit_summary.trim(),
-          benefit_percentage: form.benefit_percentage === '' ? null : Number(form.benefit_percentage),
-          min_percentage: form.min_percentage === '' ? null : Number(form.min_percentage),
-          max_annual_income: form.max_annual_income === '' ? null : Number(form.max_annual_income),
+          benefit_percentage: roundTwoDecimals(form.benefit_percentage),
+          min_percentage: roundTwoDecimals(form.min_percentage),
+          max_annual_income: parsedIncome,
           requires_income_cert: hasIncomeDoc,
           requires_category_cert: hasCategoryDoc,
-          quota_seats: Number(form.quota_seats) || 1,
+          quota_seats: Math.max(1, parseInt(form.quota_seats, 10) || 1),
           academic_cycle: form.academic_cycle,
           deadline: form.deadline,
           description: form.description.trim(),
@@ -354,11 +456,12 @@ export default function SchemeLaunchWizard({ runtime }) {
           is_renewable: Boolean(form.is_renewable),
           contact_email: form.contact_email.trim(),
           image_url: form.image_url.trim() || null,
-          tags: form.tags,
+          tags: form.tags.map(t => t.trim().slice(0, 40)).filter(Boolean),
           target_audience: form.target_audience,
           selection_stages: form.selection_stages,
-          min_documents_required: Number(form.min_documents_required) || 0,
+          min_documents_required: Math.max(0, parseInt(form.min_documents_required, 10) || 0),
           required_documents: form.required_documents.map(doc => ({
+            id: doc.id,
             doc_type: doc.docType,
             label: doc.label.trim() || doc.docType,
             custom_label: doc.customLabel?.trim() || '',
@@ -370,19 +473,30 @@ export default function SchemeLaunchWizard({ runtime }) {
             id: st.id,
             title: st.title.trim() || 'Additional Details',
             description: st.description?.trim() || '',
-            fields: (st.fields || []).map(f => ({
-              key: f.key,
-              label: f.label.trim() || 'Question',
-              type: f.type || 'text',
-              required: Boolean(f.required),
-              placeholder: f.placeholder || '',
-              options: f.type === 'select' ? (Array.isArray(f.options) ? f.options : []) : [],
-            })),
+            fields: (st.fields || []).map(f => {
+              const opts = typeof f.optionsText === 'string'
+                ? f.optionsText.split(',').map(x => x.trim()).filter(Boolean)
+                : (Array.isArray(f.options) ? f.options : [])
+              return {
+                key: f.key,
+                label: f.label.trim() || 'Question',
+                type: f.type || 'text',
+                required: Boolean(f.required),
+                placeholder: f.placeholder || '',
+                options: f.type === 'select' ? opts : [],
+              }
+            }),
           })),
         },
       }
-      const res = await call('createSchemeChange', { token, body: payload })
+      let latestEtag = editingEtag
+      if (editingCode && !latestEtag) {
+        const refreshed = await call('getManagedScheme', { token, params: { code: editingCode } })
+        latestEtag = refreshed.etag || ''
+      }
+      const res = await call('createSchemeChange', { token, etag: editingCode ? latestEtag : undefined, body: payload })
       setCreated(res.data)
+      loadSchemeDirectory()
       runtime.refresh?.()
     } catch (err) {
       setError(err.message)
@@ -450,7 +564,12 @@ export default function SchemeLaunchWizard({ runtime }) {
               </div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <a className="cs-button cs-primary" href="#/schemes">Open Scheme Governance</a>
-                <button type="button" className="cs-button" onClick={() => { setCreated(null); setEditingCode(''); setStep(1); setForm(createInitialForm()) }}>
+                {created?.schemeCode && (
+                  <button type="button" className="cs-button" onClick={() => { setCreated(null); loadExistingScheme(created.schemeCode) }}>
+                    Edit {created.schemeCode} Again
+                  </button>
+                )}
+                <button type="button" className="cs-button" onClick={() => { setCreated(null); setEditingCode(''); setEditingEtag(''); setStep(1); setForm(createInitialForm()) }}>
                   Create Another Scheme
                 </button>
               </div>
@@ -831,12 +950,15 @@ export default function SchemeLaunchWizard({ runtime }) {
                                   />
                                 </div>
                               </div>
-                              {fld.type === 'select' && (
+                               {fld.type === 'select' && (
                                 <div className="cs-input">
                                   <label>Options (comma-separated)</label>
                                   <input
-                                    value={(fld.options || []).join(', ')}
-                                    onChange={e => updateStepField(sIdx, fIdx, { options: e.target.value.split(',').map(x => x.trim()).filter(Boolean) })}
+                                    value={typeof fld.optionsText === 'string' ? fld.optionsText : (fld.options || []).join(', ')}
+                                    onChange={e => updateStepField(sIdx, fIdx, {
+                                      optionsText: e.target.value,
+                                      options: e.target.value.split(',').map(x => x.trim()).filter(Boolean),
+                                    })}
                                     placeholder="Option A, Option B, Option C"
                                   />
                                 </div>
