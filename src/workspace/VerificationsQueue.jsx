@@ -7,6 +7,79 @@ import AiDraftButton from './ui/AiDraftButton.jsx'
 import DocumentViewer from './ui/DocumentViewer.jsx'
 import { AriaListbox, DoubleBezelCard, RadixDialog, RadixTabs, RiskBadge } from './ui/RadixUI.jsx'
 
+const ADMIN_FIELD_LABELS = {
+  fullName: 'Legal Name',
+  registrationId: 'Registration / ID No.',
+  institution: 'Issuing Institution',
+  admissionProgram: 'Programme / Degree',
+  percentage: 'Extracted Marks (%)',
+  cgpa: 'CGPA / GPA',
+  annualIncome: 'Annual Income (INR)',
+  certificateNo: 'Certificate Number',
+  issuingAuthority: 'Issuing Authority',
+  validUntil: 'Valid Until',
+  address: 'Address on Document',
+  ifscCode: 'Bank IFSC',
+  accountNumber: 'Account Number',
+  gstNumber: 'GSTIN',
+}
+
+function normalizeCmp(value) {
+  return String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+function formatAdminVal(key, value) {
+  if (value === null || value === undefined || value === '') return 'Not detected'
+  if (key === 'percentage') return `${value}%`
+  if (key === 'annualIncome' && Number.isFinite(Number(value))) {
+    return `INR ${Number(value).toLocaleString('en-IN')}`
+  }
+  return String(value)
+}
+
+function buildAdminComparisons(declaredData = {}, extracted = {}) {
+  const rows = []
+  const decName = declaredData.fullName || ''
+  const extName = extracted.fullName || ''
+  if (decName || extName) {
+    const dNorm = normalizeCmp(decName)
+    const eNorm = normalizeCmp(extName)
+    const match = Boolean(dNorm && eNorm && (dNorm.includes(eNorm) || eNorm.includes(dNorm)))
+    rows.push({ label: 'Legal Name', declared: decName || 'Not entered', extracted: extName || 'Not detected', state: !extName ? 'PENDING' : match ? 'MATCH' : 'DIFF' })
+  }
+  const decReg = declaredData.regId || declaredData.registrationId || ''
+  const extReg = extracted.registrationId || ''
+  if (decReg || extReg) {
+    const match = Boolean(normalizeCmp(decReg) && normalizeCmp(decReg) === normalizeCmp(extReg))
+    rows.push({ label: 'Registration / ID', declared: decReg || 'Not entered', extracted: extReg || 'Not detected', state: !extReg ? 'PENDING' : match ? 'MATCH' : 'DIFF' })
+  }
+  const decPct = declaredData.percentage
+  const extPct = extracted.percentage
+  if (decPct !== undefined && decPct !== null && decPct !== '' || extPct !== undefined) {
+    const diff = decPct != null && extPct != null ? Math.abs(Number(decPct) - Number(extPct)) : null
+    const match = diff !== null && Number.isFinite(diff) && diff <= 2.5
+    rows.push({
+      label: 'Academic Score (%)',
+      declared: decPct != null && decPct !== '' ? `${decPct}%` : 'Not entered',
+      extracted: extPct != null ? `${extPct}%` : 'Not printed on ID',
+      state: extPct == null ? 'PENDING' : match ? 'MATCH' : 'DIFF',
+    })
+  }
+  const decInc = declaredData.annualIncome
+  const extInc = extracted.annualIncome
+  if ((decInc !== undefined && decInc !== null && decInc !== '') || extInc !== undefined) {
+    const diff = decInc != null && extInc != null ? Math.abs(Number(decInc) - Number(extInc)) : null
+    const match = diff !== null && Number.isFinite(diff) && diff <= 25000
+    rows.push({
+      label: 'Annual Income',
+      declared: decInc != null && decInc !== '' ? formatAdminVal('annualIncome', decInc) : 'Not entered',
+      extracted: extInc != null ? formatAdminVal('annualIncome', extInc) : 'Not detected',
+      state: extInc == null ? 'PENDING' : match ? 'MATCH' : 'DIFF',
+    })
+  }
+  return rows
+}
+
 export default function VerificationsQueue({ runtime }) {
   const token = runtime.token
   const idPrefix = useId()
@@ -121,7 +194,18 @@ export default function VerificationsQueue({ runtime }) {
 
   const ob = selected?.onboarding || {}
   const ocr = ob.ocrSummary || {}
-  const extracted = ocr?.aiVerification?.extractedFields || {}
+  const aiVer = ocr?.aiVerification || {}
+  const rawExtracted = aiVer.extractedFields || {}
+  const extractedEntries = Object.entries(rawExtracted).filter(
+    ([k, v]) => k !== 'notes' && k !== 'readabilityScore' && v !== null && v !== undefined && v !== '',
+  )
+  const extracted = Object.fromEntries(extractedEntries)
+  const confPct = Math.round((ocr.aggregateConfidence || 0) * 100)
+  const consistencyStatus = aiVer.consistencyStatus || 'NEEDS_REVIEW'
+  const consistencyClass = consistencyStatus === 'CONSISTENT' ? 'cs-success' : consistencyStatus === 'MISMATCH_DETECTED' ? 'cs-error' : 'cs-attention'
+  const enginesUsed = Array.isArray(ocr.enginesUsed) && ocr.enginesUsed.length ? ocr.enginesUsed.join(', ') : (aiVer.provider || 'manual-queue')
+  const comparisonRows = buildAdminComparisons(ob.declaredData || {}, extracted)
+  const credentialStatus = ocr?.credential?.reason || ocr?.credential?.status || ''
 
   return (
     <div className="cs-section" style={{ display: 'grid', gap: 18 }}>
@@ -244,26 +328,98 @@ export default function VerificationsQueue({ runtime }) {
               <div className="cs-notice">No uploaded document file attached yet.</div>
             )}
 
-            <div style={{ padding: 12, borderRadius: 12, background: 'var(--cs-bg)', border: '1px solid var(--cs-line)', display: 'grid', gap: 6 }}>
-              <strong style={{ fontSize: 13 }}>Document Readout &amp; Consistency</strong>
-              <span style={{ fontSize: 12.5 }}>
-                Reading confidence: {Math.round((ocr.aggregateConfidence || 0) * 100)}%
-              </span>
-              <span style={{ fontSize: 12.5 }}>{ocr?.aiVerification?.summary || 'Ready for manual review.'}</span>
-              {Object.keys(extracted).length > 0 && (
-                <dl className="cs-record">
-                  {Object.entries(extracted).map(([k, v]) => (
-                    <div key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>
-                  ))}
-                </dl>
+            <div style={{ padding: 14, borderRadius: 14, background: 'var(--cs-bg)', border: '1px solid var(--cs-line)', display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <strong style={{ fontSize: 13.5 }}>Document Verification &amp; AI Readout</strong>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span className={`cs-status ${confPct >= 75 ? 'cs-success' : confPct >= 45 ? 'cs-attention' : 'cs-muted'}`}>
+                    {confPct}% Confidence
+                  </span>
+                  <span className={`cs-status ${consistencyClass}`}>
+                    {consistencyStatus.replaceAll('_', ' ')}
+                  </span>
+                </div>
+              </div>
+
+              <div style={{ fontSize: 12.5, lineHeight: 1.5, padding: '10px 12px', borderRadius: 10, background: '#ffffff', border: '1px solid var(--cs-line)' }}>
+                <strong>AI Assessment:</strong> {aiVer.summary || 'Queued for manual administrator inspection.'}
+              </div>
+
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, color: 'var(--cs-muted)' }}>
+                <span><strong>Engines:</strong> {enginesUsed}</span>
+                {aiVer.model && <span><strong>Model:</strong> {aiVer.model}</span>}
+                {credentialStatus && <span><strong>Credential Check:</strong> {credentialStatus.replaceAll('_', ' ')}</span>}
+              </div>
+
+              {comparisonRows.length > 0 && (
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <strong style={{ fontSize: 12, color: 'var(--cs-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Declared vs. Extracted Cross-Check
+                  </strong>
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    {comparisonRows.map(row => (
+                      <div
+                        key={row.label}
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '120px 1fr 1fr auto',
+                          gap: 8,
+                          alignItems: 'center',
+                          padding: '7px 10px',
+                          borderRadius: 9,
+                          background: '#ffffff',
+                          border: '1px solid var(--cs-line)',
+                          fontSize: 12,
+                        }}
+                      >
+                        <strong>{row.label}</strong>
+                        <span><span style={{ color: 'var(--cs-muted)' }}>Declared:</span> {row.declared}</span>
+                        <span><span style={{ color: 'var(--cs-muted)' }}>Document:</span> {row.extracted}</span>
+                        <span className={`cs-status ${row.state === 'MATCH' ? 'cs-success' : row.state === 'DIFF' ? 'cs-error' : 'cs-muted'}`}>
+                          {row.state === 'MATCH' ? 'Match' : row.state === 'DIFF' ? 'Mismatch' : 'Check'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {extractedEntries.length > 0 && (
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <strong style={{ fontSize: 12, color: 'var(--cs-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Structured Document Fields
+                  </strong>
+                  <dl className="cs-record">
+                    {extractedEntries.map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{ADMIN_FIELD_LABELS[k] || k}</dt>
+                        <dd>{formatAdminVal(k, v)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+
+              {ocr.rawText && (
+                <details style={{ fontSize: 12 }}>
+                  <summary style={{ cursor: 'pointer', color: 'var(--cs-muted)', fontWeight: 600 }}>View raw extracted transcript</summary>
+                  <pre style={{ marginTop: 6, padding: 10, borderRadius: 8, background: '#ffffff', border: '1px solid var(--cs-line)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: 11.5, maxHeight: 140, overflowY: 'auto' }}>
+                    {ocr.rawText}
+                  </pre>
+                </details>
               )}
             </div>
 
             {(ob.riskFactors || []).length > 0 && (
-              <div style={{ display: 'grid', gap: 4 }}>
-                <strong style={{ fontSize: 13 }}>Review Alerts</strong>
+              <div style={{ padding: 12, borderRadius: 12, background: 'var(--cs-bg)', border: '1px solid var(--cs-line)', display: 'grid', gap: 6 }}>
+                <strong style={{ fontSize: 13 }}>Calibrated Risk Alerts ({ob.riskScore ?? 0}/100)</strong>
                 {ob.riskFactors.map((rf, i) => (
-                  <span key={i} style={{ fontSize: 12.5, color: 'var(--cs-muted)' }}>- [{rf.impact}] {rf.label}</span>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
+                    <span className={`cs-status ${rf.impact === 'CRITICAL' || rf.impact === 'HIGH' ? 'cs-error' : rf.impact === 'MEDIUM' ? 'cs-attention' : 'cs-muted'}`}>
+                      {rf.impact}
+                    </span>
+                    <span>{rf.label}</span>
+                  </div>
                 ))}
               </div>
             )}
