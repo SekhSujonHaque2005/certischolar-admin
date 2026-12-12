@@ -206,6 +206,8 @@ export default function VerificationsQueue({ runtime }) {
   const enginesUsed = Array.isArray(ocr.enginesUsed) && ocr.enginesUsed.length ? ocr.enginesUsed.join(', ') : (aiVer.provider || 'manual-queue')
   const comparisonRows = buildAdminComparisons(ob.declaredData || {}, extracted)
   const credentialStatus = ocr?.credential?.reason || ocr?.credential?.status || ''
+  const imageVer = ocr?.imageVerification || null
+  const imageStatusClass = imageVer?.status === 'VERIFIED_CLEAR' ? 'cs-success' : imageVer?.status === 'SUSPICIOUS' ? 'cs-error' : 'cs-attention'
 
   return (
     <div className="cs-section" style={{ display: 'grid', gap: 18 }}>
@@ -397,6 +399,36 @@ export default function VerificationsQueue({ runtime }) {
                       </div>
                     ))}
                   </dl>
+                </div>
+              )}
+
+              {imageVer && (
+                <div style={{ padding: '10px 12px', borderRadius: 10, background: '#ffffff', border: '1px solid var(--cs-line)', display: 'grid', gap: 6 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                    <strong style={{ fontSize: 12.5 }}>Image &amp; Tamper Verification</strong>
+                    <span className={`cs-status ${imageStatusClass}`}>
+                      {(imageVer.status || 'NEEDS_REVIEW').replaceAll('_', ' ')}
+                    </span>
+                  </div>
+                  <span style={{ fontSize: 12, lineHeight: 1.45, color: 'var(--cs-ink)' }}>{imageVer.summary}</span>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11.5, color: 'var(--cs-muted)' }}>
+                    <span><strong>Images checked:</strong> {imageVer.imagesInspected ?? 0}</span>
+                    {imageVer.sharpnessLabel && <span><strong>Sharpness:</strong> {imageVer.sharpnessLabel} ({imageVer.sharpnessScore ?? 0})</span>}
+                    {imageVer.elaMean != null && <span><strong>ELA Mean:</strong> {imageVer.elaMean}</span>}
+                    {imageVer.visualIntegrity && <span><strong>Visual Check:</strong> {imageVer.visualIntegrity.replaceAll('_', ' ')}</span>}
+                  </div>
+                  {Array.isArray(imageVer.visualElements) && imageVer.visualElements.length > 0 && (
+                    <div style={{ fontSize: 11.5, color: 'var(--cs-muted)' }}>
+                      <strong>Visual Elements:</strong> {imageVer.visualElements.join(', ')}
+                    </div>
+                  )}
+                  {Array.isArray(imageVer.alerts) && imageVer.alerts.length > 0 && (
+                    <div style={{ display: 'grid', gap: 2 }}>
+                      {imageVer.alerts.map((al, i) => (
+                        <span key={i} style={{ fontSize: 11.5, color: 'var(--cs-danger, #b91c1c)' }}>Alert: {al}</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
